@@ -1,0 +1,11 @@
+{
+  "name": "frontend-book-finder",
+  "private": true,
+  "version": "1.0.1",
+  "type": "module",
+  "scripts": {
+    "build": "node ../build.mjs",
+    "test": "node --test test.mjs"
+  },
+  "nx": { "targets": { "test": { "dependsOn": ["build"] } } }
+}

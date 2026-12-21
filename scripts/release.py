@@ -27,9 +27,9 @@ state = Path(".deploy") / name
 runtime = state / "runtime"
 manifest = state / "manifest.json"
 active = json.loads(manifest.read_text()) if manifest.exists() and not ci else {}
-ports = {"catalog": 8181, "collections": 8182, "insights": 8183, "reviews": 8184}
+ports = {"catalog": 8181, "collections": 8182, "insights": 8183, "reviews": 8184, "book-finder": 8185}
 dependencies = {"catalog": ["catalog"], "collections": ["catalog", "collections"],
-                "insights": ["collections", "insights"], "reviews": ["catalog", "reviews"], "shell": []}
+                "insights": ["collections", "insights"], "reviews": ["catalog", "reviews"], "book-finder": ["catalog", "book-finder"], "shell": []}
 
 
 def compose(*args, **kwargs):
@@ -49,7 +49,7 @@ def image_id(tag):
 def artifact(key, v):
     if key not in defaults or not re.fullmatch(r"\d+\.\d+\.\d+", v or ""):
         raise SystemExit(f"Unknown project or invalid version: {key} {v}")
-    kind, module = key.split("-")
+    kind, module = key.split("-", 1)
     return store / kind / module / v
 
 
@@ -62,19 +62,19 @@ def digest(path):
 
 
 def owned(module):
-    return [module, "ingestion"] if module == "catalog" else [module]
+    return [module, "ingestion"] if module == "catalog" else [module.replace("-", "_")]
 
 
 def publish(key, v):
     dest = artifact(key, v)
-    kind, module = key.split("-")
+    kind, module = key.split("-", 1)
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=store) as tmp:
         folder = Path(tmp)
         if kind == "frontend":
             src = Path("dist/frontend") / module / os.getenv("BUNDLE_VERSION", v)
             shutil.copyfile(src / "entry.js", folder / "entry.js")
-            if module == "reviews":
+            if module in ("reviews", "book-finder"):
                 entries = json.loads(Path("frontend/runtime/modules.json").read_text())
                 item = next(e for e in entries if e["id"] == module)
                 (folder / "module.json").write_text(json.dumps(item))
@@ -129,6 +129,15 @@ def database(module, v, migrate=False):
         raise SystemExit(f"Redeploy {key} after its failed migration")
     compose("run", "--rm", "-v", f"{path.resolve()}:/release:ro", "flyway",
             *(["migrate"] if migrate else []), "validate")
+    if module == "book-finder":
+        check = """SELECT pg_get_userbyid(nspowner) = 'book_finder_migration'
+            AND has_schema_privilege('book_finder_runtime', oid, 'USAGE')
+            AND has_table_privilege('book_finder_runtime', 'catalog.book_v1', 'SELECT')
+            AND NOT EXISTS (SELECT FROM information_schema.tables
+                WHERE table_schema = 'book_finder' AND table_name <> 'flyway_schema_history')
+            FROM pg_namespace WHERE nspname = 'book_finder'"""
+        if sql("library", check).strip() != "t":
+            raise SystemExit("Book Finder schema or grants have drifted")
     actual = {}
     for line in sql("library", QUERY).splitlines():
         column = json.loads(line)
@@ -143,10 +152,13 @@ def database(module, v, migrate=False):
 def frontend():
     shell = verify("frontend-shell", active["frontend-shell"])
     entries = json.loads((shell / "modules.json").read_text())
-    entries = [item for item in entries if item["id"] != "reviews"]
-    if "frontend-reviews" in active:
-        reviews = verify("frontend-reviews", active["frontend-reviews"])
-        entries.append(json.loads((reviews / "module.json").read_text()))
+    extensions = ("reviews", "book-finder")
+    entries = [item for item in entries if item["id"] not in extensions]
+    for module in extensions:
+        key = "frontend-" + module
+        if key in active:
+            folder = verify(key, active[key])
+            entries.append(json.loads((folder / "module.json").read_text()))
     for item in entries:
         key = "frontend-" + item["id"]
         v = active[key]
@@ -170,7 +182,7 @@ def ready(port, route):
 
 def deploy(key, v, initial=False):
     verify(key, v)
-    kind, module = key.split("-")
+    kind, module = key.split("-", 1)
     if kind == "database":
         database(module, v, migrate=True)
     elif not initial:
@@ -178,10 +190,10 @@ def deploy(key, v, initial=False):
             database(dep, active["database-" + dep])
     if kind == "backend":
         compose("up", "-d", "--no-deps", "--no-build", key)
-        if module == "reviews" and not initial:
+        if module in ("reviews", "book-finder") and not initial:
             compose("exec", "-T", "web", "nginx", "-s", "reload")
         ready(ports[module], "health" if module == "reviews" else "actuator/health")
-        ready(ports[module], {"catalog": "books", "collections": "collections", "insights": "statistics", "reviews": "ratings"}[module])
+        ready(ports[module], {"catalog": "books", "collections": "collections", "insights": "statistics", "reviews": "ratings", "book-finder": "books/search?q=example"}[module])
     if kind == "ingestion":
         compose("run", "--rm", "--no-deps", key, "-c", "import schemas, pyspark, psycopg2")
     active[key] = v
@@ -217,7 +229,7 @@ def up():
             deploy(key, active.get(key, default), initial=True)
     frontend()
     compose("up", "-d", "--no-deps", "web")
-    for route in ("catalog/books", "collections/collections", "insights/statistics", "reviews/ratings"):
+    for route in ("catalog/books", "collections/collections", "insights/statistics", "reviews/ratings", "book-finder/books/search?q=example"):
         ready(8090, "api/" + route)
     for entry in ready(8090, "modules.json"):
         with urlopen(f"http://127.0.0.1:{prefix}8090" + entry["entry"], timeout=5) as response:

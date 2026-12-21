@@ -1,8 +1,8 @@
 # open-modular-platform
 
 A fictional digital library with synthetic data. Nx orchestrates a Gradle Kotlin DSL
-build and four independent Flyway projects. pnpm discovers packages under
-`frontend/*` and `backend/*`. Three Spring Boot APIs and an Express API share PostgreSQL.
+build and five independent Flyway projects. pnpm discovers packages under
+`frontend/*` and `backend/*`. Four Spring Boot APIs and an Express API share PostgreSQL.
 
 ## Workspace
 
@@ -35,6 +35,7 @@ All credentials are public development defaults for local use only.
 | db-collections | collections | catalog.book_v1 |
 | db-insights | insights | collections.collection_v1 |
 | db-reviews | reviews | catalog.book_v1 |
+| db-book-finder | book_finder | catalog.book_v1 |
 
 Each module's `<module>_migration` role owns its schemas and a separate
 `flyway_schema_history` in the module's namesake schema. The `<module>_runtime`
@@ -157,7 +158,7 @@ The Express API listens on 8184. Use `GET /health`, `GET /ratings` and
 `POST /ratings` with `{"book_id":"201","score":4}` for an existing book.
 Scores range from 1 to 5. IDs are returned as strings to preserve bigint
 precision. The API reads titles through Catalog's public view.
-Angular loads book choices from the Catalog API and uses `/api/reviews/ratings`.
+Angular selects a book through Book Finder and uses `/api/reviews/ratings`.
 
 For an existing PROD-SIM, build only the two Reviews targets above, then
 run the following from the root with an unused version.
@@ -174,9 +175,45 @@ The database release provisions roles and grants on existing installations.
 Nginx reloads its proxy configuration in place. The frontend release carries
 its own catalog entry. Reload http://localhost:28090/#/reviews to discover it.
 
+## Book Finder
+
+From Collections or Reviews choose **Find a book**. Search by title, select
+a book or close the picker. Collections can create a named collection with
+the selection. Reviews can save a score. Each host keeps its own form.
+
+The [v1 contract](contracts/book-finder/v1/index.d.ts) passes a string ID and
+title to `onSelect`. The [loader](contracts/book-finder/v1/open.js) reads
+`/modules.json` on every open, checks the widget type and contract version,
+then imports the versioned URL. The React widget owns search and renders in
+a shadow root. Its returned cleanup cancels work and removes the root.
+A shell mount without callbacks renders nothing. A missing widget shows a
+local error and leaves navigation available.
+
+After `make migrate`, start the API with `./gradlew :backend:book-finder:bootRun`.
+Try `GET http://localhost:8185/books/search?q=moon` or `GET /actuator/health`.
+jOOQ binds a literal case-insensitive substring and returns up to 25 matches
+from `catalog.book_v1`. The schema holds only its Flyway history.
+
+```sh
+pnpm exec nx run backend-book-finder:test
+pnpm exec nx run frontend-book-finder:test
+pnpm exec nx show projects --affected --files=frontend/book-finder/entry.jsx
+```
+
+For a compatible update, bump only the widget package version and DEV entry
+URL, build the widget and publish it with the matching version. The deployed
+catalog updates automatically. Each rollback requires a retained release.
+
+```sh
+make publish PROJECT=frontend-book-finder VERSION=1.0.1
+make deploy PROJECT=frontend-book-finder VERSION=1.0.1
+make rollback PROJECT=frontend-book-finder VERSION=1.0.0
+make rollback PROJECT=backend-book-finder VERSION=1.0.0
+```
+
 ## Frontends
 
-Start the four APIs on the host. From the repository root run:
+Start the five APIs on the host. From the repository root run:
 
 ```sh
 make install
@@ -208,9 +245,9 @@ to roll back while the earlier artifact is available.
 
 | Environment | Compose project | PostgreSQL | APIs | Nginx | Lifetime |
 | --- | --- | --- | --- | --- | --- |
-| DEV | open-modular-platform | 5432 | 8181–8184 | 8090 | Local development |
-| CI | library-ci | 15432 | 18181–18184 | 18090 | One test run |
-| PROD-SIM | library-prod | 25432 | 28181–28184 | 28090 | Persistent |
+| DEV | open-modular-platform | 5432 | 8181–8185 | 8090 | Local development |
+| CI | library-ci | 15432 | 18181–18185 | 18090 | One test run |
+| PROD-SIM | library-prod | 25432 | 28181–28185 | 28090 | Persistent |
 
 Each project owns its network and data volumes. DEV runs the APIs on the
 host as described above. `make dev-up` starts DEV PostgreSQL and Nginx.
@@ -227,6 +264,7 @@ pnpm exec nx run-many -t build --projects='backend-*,frontend-*' --parallel=1
 for module in catalog collections insights reviews; do
   docker build -t backend-$module:1.0.0 backend/$module
 done
+docker build -t backend-book-finder:1.0.1 backend/book-finder
 make publish
 make integration
 make prod-up

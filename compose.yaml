@@ -52,6 +52,12 @@ services:
       - ./database/reviews/sql:/flyway/sql:ro
       - ./database/reviews/flyway.conf:/flyway/conf/flyway.conf:ro
 
+  book-finder:
+    <<: *flyway
+    volumes:
+      - ./database/book-finder/sql:/flyway/sql:ro
+      - ./database/book-finder/flyway.conf:/flyway/conf/flyway.conf:ro
+
   kafka:
     image: ${KAFKA_IMAGE:-apache/kafka-native:4.0.1}
     ports:

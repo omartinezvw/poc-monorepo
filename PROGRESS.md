@@ -313,3 +313,39 @@ and Kafka e3441ffc00ee were retained. Nginx reloaded its routes in place.
 - Docker VFS disk limits required a single-layer local image with Node
   24.22.3, its runtime libraries and the compiled bundle. The standard
   Node Alpine Dockerfile was not built locally.
+
+## Phase 10 — Book Finder
+
+- Added an independent Kotlin, Spring Boot and jOOQ API on 8185 with bound
+  title search through catalog.book_v1. Flyway V1 grants schema usage.
+  book_finder contains only its history. Tested read access, denied writes,
+  denied DDL and denied ingestion access with database/test.sql.
+- Registered the React widget with contract v1. Collections and Reviews
+  moved from 1.0.0 to 1.1.0 for the initial integration. The shell stayed
+  at 1.0.0 without source changes or a rebuild. A shared loader opens the
+  catalog entry on demand. The shell's automatic widget mount is inert.
+- Ran Gradle tests and bootJar for both backend versions, Nx builds and
+  tests for the three affected frontends, then only frontend-book-finder
+  for 1.0.1. Nx selected just the finder for each implementation-only change.
+- In Chromium tested close, selection, literal SQL-like text, mixed-case
+  matches and creation of Moonlit Shelves. Blocked widget requests on both
+  versions and verified both hosts displayed an error and retained navigation.
+- In one open browser session both hosts picked up the changed placeholder
+  on 1.0.1, reverted to 1.0.0 and returned to 1.0.1. Each consumer script
+  loaded once. Build and release file identities and timestamps were unchanged.
+  No container changed during frontend deployments.
+- Backend IDs changed independently from 13f43e468039 (1.0.0) to 7cb986d7dbd0
+  (1.0.1), d3a1b1716d57 (rollback) and 17446d575791 (1.0.1 restored).
+  Every version returned The Moon Archive with ID "201". All seven previous
+  PROD-SIM containers retained their Phase 9 IDs. Final finder versions are
+  database 1.0.0, backend 1.0.1 and frontend 1.0.1.
+
+### Known limitations
+
+- Local Docker VFS space required packaging both JARs with the existing
+  compact Java 21 runtime. The standard Dockerfile was not built locally.
+  Temporary build dependencies were moved to memory and the three original
+  host-side DEV JVMs were restarted with identical JARs. All three returned
+  UP. Reinstall dependencies and rebuild after a temporary workspace reset.
+- The widget runs trusted same-origin code. Shadow DOM isolates styles.
+  Browser deployment checks used a local Chromium session outside CI.

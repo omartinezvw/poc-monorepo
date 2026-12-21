@@ -33,6 +33,8 @@ def affected(paths):
     projects = set(json.loads(result)) - {"open-modular-platform"}
     if paths & {"build.gradle.kts", "settings.gradle.kts", "gradlew"} or any(f.startswith("gradle/") for f in paths):
         projects.update("backend-" + p.parent.name for p in Path("backend").glob("*/project.json"))
+    if any(f.startswith("contracts/book-finder/v1/") for f in paths):
+        projects.update(["frontend-book-finder", "frontend-collections", "frontend-reviews"])
     if "contracts/database/jooq.xml" in paths:
         projects.add("backend-catalog")
     shared = paths & {"frontend/build.mjs", "frontend/test.mjs", "package.json"}
@@ -110,7 +112,7 @@ def release():
     if not all(part.isdecimal() for part in version.split(".")) or version.count(".") != 2:
         raise SystemExit("Expected a numeric major.minor.patch version")
     for key in candidates:
-        kind, module = key.split("-")
+        kind, module = key.split("-", 1)
         env = dict(PROJECT=key, VERSION=version)
         if kind == "frontend":
             env["BUNDLE_VERSION"] = json.loads(Path(f"frontend/{module}/package.json").read_text())["version"]

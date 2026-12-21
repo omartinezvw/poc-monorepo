@@ -5,7 +5,7 @@ DECLARE
     module text;
     owner_name text;
 BEGIN
-    FOREACH module IN ARRAY ARRAY['catalog', 'collections', 'insights', 'ingestion', 'reviews'] LOOP
+    FOREACH module IN ARRAY ARRAY['catalog', 'collections', 'insights', 'ingestion', 'reviews', 'book_finder'] LOOP
         owner_name := CASE WHEN module = 'ingestion' THEN 'catalog' ELSE module END || '_migration';
         ASSERT (SELECT nspowner = owner_name::regrole FROM pg_namespace WHERE nspname = module), module;
     END LOOP;
@@ -64,4 +64,12 @@ SELECT pg_temp.denied('CREATE TABLE reviews.forbidden(id int)');
 SELECT pg_temp.denied('SELECT * FROM ingestion.book');
 SELECT pg_temp.denied('DELETE FROM ingestion.book');
 SELECT pg_temp.denied('DELETE FROM reviews.flyway_schema_history');
+SET LOCAL ROLE book_finder_runtime;
+DO $$ BEGIN
+    ASSERT EXISTS (SELECT FROM catalog.book_v1 WHERE id = -1);
+    ASSERT NOT has_table_privilege('catalog.book_v1', 'INSERT,UPDATE,DELETE');
+END $$;
+SELECT pg_temp.denied('SELECT * FROM ingestion.book');
+SELECT pg_temp.denied('CREATE TABLE book_finder.forbidden(id int)');
+SELECT pg_temp.denied('DELETE FROM book_finder.flyway_schema_history');
 ROLLBACK;

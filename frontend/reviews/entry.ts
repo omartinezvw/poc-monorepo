@@ -1,3 +1,4 @@
+import { openFinder } from '../../contracts/book-finder/v1/open.js'
 import '@angular/compiler'
 import { Component, signal } from '@angular/core'
 import { createApplication } from '@angular/platform-browser'
@@ -14,14 +15,14 @@ async function read(path: string) {
   selector: 'library-reviews',
   template: `
     <h1>Reviews</h1>
-    <form (submit)="$event.preventDefault(); save(book.value, score.value)">
-      <label>Book <select #book required>
-        @for (b of books(); track b.id) { <option [value]="b.id">{{b.title}}</option> }
-      </select></label>
+    <button (click)="find(host)">Find a book</button>
+    <div #host></div>
+    <form (submit)="$event.preventDefault(); book() && save(book().id, score.value)">
+      <strong>{{book()?.title}}</strong>
       <label>Score <select #score>
         @for (n of [5,4,3,2,1]; track n) { <option>{{n}}</option> }
       </select></label>
-      <button [disabled]="!books().length || saving()">Rate book</button>
+      <button [disabled]="!book() || saving()">Rate book</button>
     </form>
     @if (error()) { <p role="alert">{{error()}}</p> }
     <table><thead><tr><th>Book</th><th>Score</th></tr></thead><tbody>
@@ -31,14 +32,22 @@ async function read(path: string) {
   `
 })
 class Reviews {
-  books = signal([])
+  book = signal(null)
+  closeFinder
+
+  find(host: HTMLElement) {
+    this.closeFinder?.()
+    this.closeFinder = openFinder(host, book => this.book.set(book))
+  }
+
+  ngOnDestroy() { this.closeFinder?.() }
+
   ratings = signal([])
   saving = signal(false)
   error = signal('')
 
   async ngOnInit() {
     try {
-      this.books.set(await read('/api/catalog/books'))
       this.ratings.set(await read(url))
     } catch { this.error.set('Unable to load reviews.') }
   }

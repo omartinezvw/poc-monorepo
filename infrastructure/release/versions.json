@@ -7,10 +7,13 @@
   "backend-insights": "1.0.0",
   "frontend-shell": "1.0.0",
   "frontend-catalog": "1.0.1",
-  "frontend-collections": "1.0.0",
+  "frontend-collections": "1.1.0",
   "frontend-insights": "1.0.0",
   "ingestion-catalog": "1.0.1",
   "database-reviews": "1.0.0",
   "backend-reviews": "1.0.0",
-  "frontend-reviews": "1.0.0"
+  "frontend-reviews": "1.1.0",
+  "database-book-finder": "1.0.0",
+  "backend-book-finder": "1.0.1",
+  "frontend-book-finder": "1.0.1"
 }

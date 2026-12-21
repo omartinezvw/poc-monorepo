@@ -7,4 +7,4 @@ pluginManagement {
 }
 
 rootProject.name = "open-modular-platform"
-include("backend:catalog", "backend:collections", "backend:insights")
+include("backend:catalog", "backend:collections", "backend:insights", "backend:book-finder")

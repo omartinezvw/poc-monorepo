@@ -1,0 +1,7 @@
+{
+  "name": "backend-book-finder",
+  "targets": {
+    "build": { "command": "./gradlew :backend:book-finder:bootJar", "cache": false },
+    "test": { "command": "./gradlew :backend:book-finder:test", "cache": false }
+  }
+}
