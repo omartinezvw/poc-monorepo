@@ -3,7 +3,6 @@
 ## Phase 0 — Documentation complete
 
 Established permanent project rules and documented the planned architecture.
-All implementation remains pending.
 
 ### Architectural decisions
 
@@ -35,3 +34,24 @@ All implementation remains pending.
 
 No application, build, migration, ingestion or deployment functionality exists yet.
 There are no runtime tests to execute.
+
+## Phase 1 — Monorepo foundation
+
+### Architectural decisions
+
+- Pin pnpm 11.25.0 and Nx 24.1.1. Commit the lockfile and allow only the Nx install script.
+- Use one root Nx target to run the Gradle 8.14.3 wrapper with the Kotlin DSL base plugin.
+- Disable the Nx daemon because project discovery stalled with it enabled in the verification environment.
+- Track empty technology directories with placeholders until each has content.
+
+### Executed tests
+
+- Ran `make install` with the frozen lockfile and verified that `pnpm exec nx show projects` listed only the root project.
+- Ran `make check` and confirmed Nx invoked `./gradlew check` successfully.
+- Checked staged changes with `git diff --cached --check`.
+
+### Known limitations
+
+Java could not resolve the Gradle distribution host in the verification environment.
+The wrapper used the official ZIP downloaded with curl and verified against its SHA-256 checksum.
+The check validates build configuration only. No applications, services or CI workflows exist yet.

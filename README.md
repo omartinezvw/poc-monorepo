@@ -1,14 +1,24 @@
 # open-modular-platform
 
-An architecture proof of concept for a fictional digital library using synthetic data.
+A polyglot monorepo for a fictional digital library using synthetic data.
+Only the workspace foundation is implemented.
 
-## Current state
+## Verify the workspace
 
-This repository contains the [project rules](AGENTS.md) and [architecture decisions and progress](PROGRESS.md).
-There are no applications, dependencies or infrastructure to run yet.
+Use Node.js 24, pnpm 11.25.0, JDK 21 and Make in a POSIX shell.
+The first run downloads dependencies and Gradle 8.14.3. No cloud account or environment file is required.
 
-## Planned architecture
+```sh
+make install
+pnpm exec nx show projects
+make check
+```
 
-Nx will orchestrate a polyglot monorepo. A React shell will host independently deployable microfrontends.
-Each module will own its schema and Flyway migrations in a shared PostgreSQL database.
-Docker Compose will provide local infrastructure without a cloud account.
+Nx lists one project, `open-modular-platform`. Its `check` target calls
+`./gradlew check` using the root Kotlin DSL build. There are no application tests yet.
+
+pnpm discovers packages under `frontend/*` and `backend/*`.
+The other directories reserve space for database changes, data pipelines,
+contracts, local infrastructure, scripts and workflows.
+
+See the [project rules](AGENTS.md) and [architecture and progress](PROGRESS.md).
