@@ -1,5 +1,8 @@
 pluginManagement {
-    repositories { mavenCentral() }
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
     plugins {
         kotlin("jvm") version "2.1.21"
         id("org.springframework.boot") version "3.5.7"

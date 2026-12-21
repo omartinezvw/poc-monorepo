@@ -7,6 +7,8 @@ from playwright.sync_api import expect, sync_playwright
 def exercise(page, placeholder):
     for host in ("Collections", "Reviews"):
         page.get_by_role("link", name=host).click()
+        if host == "Reviews":
+            expect(page.locator("[ng-version]")).to_have_attribute("ng-version", "21.0.6")
         page.get_by_role("button", name="Find a book").click()
         if placeholder:
             search = page.get_by_role("textbox", name="Search books")
