@@ -22,21 +22,40 @@ base = os.getenv("BASE") or (revision.read_text() if cd and revision.exists() el
 files = set(output("git", "diff", "--name-only", "--no-renames", base).splitlines())
 files.update(output("git", "ls-files", "--others", "--exclude-standard").splitlines())
 nx = ["pnpm", "exec", "nx"]
-projects = set(json.loads(output(*nx, "show", "projects", "--affected", "--base=" + base, "--json")))
-projects.discard("open-modular-platform")
-if files & {"build.gradle.kts", "settings.gradle.kts", "gradlew"} or any(f.startswith("gradle/") for f in files):
-    projects.update("backend-" + p.parent.name for p in Path("backend").glob("*/project.json"))
-if files & {"frontend/build.mjs", "frontend/test.mjs", "frontend/screen.jsx", "package.json"}:
-    projects.update("frontend-" + p.parent.name for p in Path("frontend").glob("*/package.json")
-                    if p.parent.name != "shell" or files - {"frontend/screen.jsx"})
-if any(f.startswith("frontend/runtime/") for f in files):
-    projects.add("frontend-shell")
-if "infrastructure/release/ingestion.Dockerfile" in files:
-    projects.add("catalog-pipeline")
+
+
+def affected(paths):
+    if not paths:
+        return set()
+    result = output(*nx, "show", "projects", "--affected", "--files=" + ",".join(sorted(paths)), "--json")
+    projects = set(json.loads(result)) - {"open-modular-platform"}
+    if paths & {"build.gradle.kts", "settings.gradle.kts", "gradlew"} or any(f.startswith("gradle/") for f in paths):
+        projects.update("backend-" + p.parent.name for p in Path("backend").glob("*/project.json"))
+    if "contracts/database/jooq.xml" in paths:
+        projects.add("backend-catalog")
+    shared = paths & {"frontend/build.mjs", "frontend/test.mjs", "package.json", "pnpm-lock.yaml"}
+    if shared or "frontend/screen.jsx" in paths:
+        projects.update("frontend-" + p.parent.name for p in Path("frontend").glob("*/package.json")
+                        if shared or p.parent.name != "shell")
+    if any(f.startswith("frontend/runtime/") for f in paths):
+        projects.add("frontend-shell")
+    if "infrastructure/release/ingestion.Dockerfile" in paths:
+        projects.add("catalog-pipeline")
+    return projects
+
+
+projects = affected(files)
 needs_db = any(not p.startswith("frontend-") for p in projects) or bool(
     files & {"compose.yaml", "database/test.sql", "infrastructure/local/init.sql"})
+inputs = {f for f in files if "/src/test/" not in f and not f.endswith(
+    ("project.json", "test.mjs", "test_ingest.py", "test_contracts.py", ".md"))}
+deployable = projects.copy() if inputs == files else affected(inputs)
+deployable.discard("database-contracts")
+if not any(f.startswith("data-pipelines/") for f in inputs) and not inputs & {
+        "contracts/database/v1/schemas.py", "infrastructure/release/ingestion.Dockerfile"}:
+    deployable.discard("catalog-pipeline")
 candidates = [p.replace("db-", "database-").replace("catalog-pipeline", "ingestion-catalog")
-              for p in sorted(projects) if p != "database-contracts"]
+              for p in sorted(deployable)]
 print("Affected:", sorted(projects), "Deployment candidates:", candidates, flush=True)
 
 

@@ -1,0 +1,21 @@
+name: CD
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: prod-sim
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: prod-sim
+    runs-on:
+      group: prod-sim
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          clean: false
+      - run: |
+          test -z "$(git status --porcelain)"
+          make install
+          make cd
