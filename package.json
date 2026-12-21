@@ -3,7 +3,11 @@
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "devDependencies": {
-    "nx": "24.1.1"
+    "esbuild": "0.25.12",
+    "jsdom": "27.2.0",
+    "nx": "24.1.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
   },
   "nx": {
     "targets": {

@@ -1,0 +1,5 @@
+[
+  {"id":"catalog","displayName":"Catalog","type":"page","route":"/catalog","entry":"/artifacts/catalog/1.0.1/entry.js","contractVersion":1},
+  {"id":"collections","displayName":"Collections","type":"page","route":"/collections","entry":"/artifacts/collections/1.0.0/entry.js","contractVersion":1},
+  {"id":"insights","displayName":"Insights","type":"page","route":"/insights","entry":"/artifacts/insights/1.0.0/entry.js","contractVersion":1}
+]

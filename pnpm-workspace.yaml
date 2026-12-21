@@ -3,3 +3,4 @@ packages:
   - "backend/*"
 allowBuilds:
   nx: true
+  esbuild: true

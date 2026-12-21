@@ -137,3 +137,33 @@ curl -i localhost:8182/collections -H 'Content-Type: application/json' \
 Creation returns 201, or 409 for a duplicate ID or unknown book.
 Statistics include each collection's snapshot count and latest timestamp.
 Collections without snapshots return zero and a null timestamp.
+
+## React frontends
+
+Start the three APIs on the host. From the repository root run:
+
+```sh
+make install
+pnpm exec nx run-many -t build --projects='frontend-*'
+pnpm exec nx run-many -t test --projects='frontend-*'
+docker compose up -d web
+```
+
+Open http://localhost:8090. One Nginx serves the shell, runtime catalog and
+versioned artifacts and proxies API requests to the host. If rootless Docker
+cannot reach the host gateway, set `API_HOST_IP` to a host address reachable
+from the container before starting web.
+
+The shell fetches [modules.json](frontend/runtime/modules.json) on page load.
+Only `page` entries get hash links such as `#/catalog`. A `widget` needs no
+route and stays mounted below the active page. Contract version 1 requires
+synchronous `mount(element)` and `unmount(element)` exports. Only publish trusted
+entries because imported code runs in the shell's origin.
+
+Native dynamic imports keep deployment independent without Module Federation
+configuration or a shared runtime. Each esbuild bundle includes its own React.
+To publish Catalog locally, bump its package version, run
+`pnpm exec nx run frontend-catalog:test` (which builds first), then change only
+its entry URL in the runtime catalog. Nginx serves `dist/frontend/<id>/<version>/`
+under `/artifacts/`. Reload to discover the change. Restore the previous URL
+to roll back while the earlier artifact is available.

@@ -169,3 +169,29 @@ Each topic must fit in driver memory and remain stable during the import.
 - Catalog compilation needs the migrated database for jOOQ generation.
   Integration tests require the migrated schemas. All three applications
   were exercised as JARs. Docker image builds were not tested.
+
+## Phase 6 — React shell and microfrontends
+
+### Architectural decisions
+
+- Build the shell and three read-only screens independently with React 19.2.4
+  and esbuild 0.25.12. Use native ES module imports and a DOM mount/unmount
+  contract. Bundling React per module avoids shared dependency negotiation.
+- Discover pages and persistent widgets from external JSON. Use one Nginx
+  instance for versioned bundles, the runtime files and same-origin API proxies.
+
+### Executed tests
+
+- Passed frozen installation and all four Nx build and test targets. Tested
+  navigation, widget exclusion, cleanup and backend rendering with jsdom.
+- Exercised all three APIs through Nginx in Chromium. Verified a persistent
+  widget with a temporary catalog response at a 390px viewport. Removed test data.
+- Built and tested only Catalog 1.0.1, switched the JSON entry and confirmed
+  Chromium fetched the new version without restarting Nginx. SHA-256 hashes
+  and modification times of all 1.0.0 artifacts stayed unchanged.
+
+### Known limitations
+
+Every bundle includes React. Catalog updates take effect on reload.
+The rootless Docker host used API_HOST_IP=10.0.2.2 during verification.
+The three screens list data. Collection creation remains an API operation.
