@@ -239,3 +239,35 @@ The three screens list data. Collection creation remains an API operation.
   runtime, PostgreSQL 17.6 without JIT, Flyway 11.13.2, Kafka and Spark 4.0.1.
   The first compact ingestion image lacked jdk.incubator.vector. Version 1.0.1
   corrected it. The standard Dockerfile builds were not verified on this host.
+
+## Phase 8 — Selective CI and CD
+
+- Added `make ci` and `make cd` and two Actions workflows. Nx build dependencies
+  are separate from HTTP and SQL runtime access. CI compares the migrated
+  database to the base revision as well as current contract files. CD uses
+  the existing release store, migration gates, smoke checks and manifest.
+  The prebuilt ephemeral stack remains available as `make integration`.
+- Ran Catalog-only CI. All three Flyway projects migrated and validated,
+  grants passed, jOOQ connected on 15432 and Catalog tests and bootJar passed.
+  No frontend was selected. A shared frontend test edit built and tested all
+  four frontend projects with zero deployment candidates.
+- Injected a failing Insights V2 migration (division by zero). CD stopped
+  before publication, preserved the manifest and removed the temporary
+  database, volume and network. Removed the test migration.
+- Independently published and served Collections and shell 1.0.8, then rolled
+  both back to 1.0.0. Verified the original manifest and unchanged start times
+  and container IDs for web 3ed791e66d21, PostgreSQL 5f8ebf42c4d6, Kafka
+  e3441ffc00ee, Catalog af4bfbbef863, Collections a767bc01a1df and Insights
+  830cbac084d6. Parsed both workflows and checked runner and trigger settings.
+
+### Known limitations
+
+- The combined Spark and backend run exhausted local Docker VFS disk space.
+  After moving Gradle caches, the targeted runs above passed. The full Spark
+  image build, all-project run and automated backend image publication remain
+  unverified in this phase.
+- GitHub event delivery, hosted tool installation, group restrictions,
+  environment approvals and persistent runner execution require GitHub-side
+  verification. No deployment runner was provisioned. Releases are local
+  and serialized. A later component failure preserves earlier successful
+  deployments. Backend recovery uses explicit rollback.

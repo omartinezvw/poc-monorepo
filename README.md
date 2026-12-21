@@ -178,7 +178,7 @@ to roll back while the earlier artifact is available.
 
 Each project owns its network and data volumes. DEV runs the APIs on the
 host as described above. `make dev-up` starts DEV PostgreSQL and Nginx.
-CI and PROD-SIM use prebuilt images and read-only release artifacts.
+The integration stack and PROD-SIM use prebuilt images and read-only release artifacts.
 Run one deployment or CI command at a time.
 
 ### Prepare releases
@@ -197,7 +197,7 @@ make prod-up
 make prod-status
 ```
 
-CI starts a fresh stack, checks health, API and module responses and runs
+`make integration` starts a fresh stack, checks health, API and module responses and runs
 the database permission tests. It removes its containers, network and
 volumes on exit. PROD-SIM serves http://localhost:28090. The first start
 applies each database release separately. Later starts reuse
@@ -238,3 +238,38 @@ make deploy PROJECT=ingestion-catalog
 make prod-produce
 make prod-ingest
 ```
+
+## Selective CI and CD
+
+After `make install`, run `make ci` or `make ci BASE=origin/main`. The default
+range includes the last commit and working tree. Nx computes affected projects
+from the changed paths and dependency graph. Run one check at a time.
+
+- **Build** — Catalog generates jOOQ from db-catalog. Spark packages generated
+  schemas. Shared Gradle and frontend files select their respective builds.
+- **Runtime** — HTTP calls, public views and dynamic discovery create no Nx
+  rebuild edges. Changing an API alone leaves its frontend untouched.
+- **Contract validation** — Database consumers and migration changes start
+  disposable PostgreSQL on 15432. CI migrates all schemas, tests grants,
+  validates Flyway, compares live columns with the base commit and checked-in
+  contracts, then regenerates them. Pipeline tests also start Kafka on 19092.
+- **Deployment** — After the initial `make prod-up`, run `make cd BASE=<deployed-commit>`
+  once, then `make cd`. CD repeats CI, excludes test-only changes, publishes
+  immutable local releases, applies migrations first and validates each
+  component's required histories and live schemas. Smoke checks precede
+  manifest updates. A successful clean run saves the Git revision for next time.
+
+Versions default to `0.0.<decimal value of the first 13 commit hex digits>`.
+For a local working-tree trial supply a fresh `VERSION=x.y.z`. Trials leave
+the saved revision unchanged. Roll back individual components as described above.
+
+### GitHub Actions safety
+
+CI runs on disposable GitHub-hosted Ubuntu runners for pull requests and main
+pushes. CD is manual on protected main only. It requires the existing PROD-SIM
+checkout, local tools and Docker state on a dedicated runner. Restrict its
+**runner group** to `omartinezvw/poc-monorepo/.github/workflows/cd.yml@refs/heads/main`
+and protect the `prod-sim` environment with main-only deployments and approval.
+Never expose this runner to general repository jobs. If workflow-level runner
+restrictions are unavailable, leave the group disconnected and use local CD
+from reviewed commits. Never run public PR code on the deployment host.
