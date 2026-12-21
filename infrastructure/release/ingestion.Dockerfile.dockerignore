@@ -1,0 +1,4 @@
+**
+!data-pipelines/catalog/ingest.py
+!data-pipelines/catalog/producer.py
+!contracts/database/v1/schemas.py

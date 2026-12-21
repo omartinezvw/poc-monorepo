@@ -1,0 +1,112 @@
+{
+  "postgres": {
+    "open-modular-platform": {
+      "id": "e700d38b3359",
+      "network": "open-modular-platform_default",
+      "volume": "open-modular-platform_library-data",
+      "port": "5432"
+    },
+    "library-ci": {
+      "id": "2382b5aabe34",
+      "network": "library-ci_default",
+      "volume": "library-ci_library-data",
+      "port": "15432"
+    },
+    "library-prod": {
+      "id": "5f8ebf42c4d6",
+      "network": "library-prod_default",
+      "volume": "library-prod_library-data",
+      "port": "25432"
+    }
+  },
+  "versions": {
+    "database-catalog": "1.0.0",
+    "database-collections": "1.0.0",
+    "database-insights": "1.0.0",
+    "backend-catalog": "1.0.0",
+    "backend-collections": "1.0.0",
+    "backend-insights": "1.0.0",
+    "frontend-shell": "1.0.0",
+    "frontend-catalog": "1.0.1",
+    "frontend-collections": "1.0.0",
+    "frontend-insights": "1.0.0",
+    "ingestion-catalog": "1.0.1"
+  },
+  "containers": {
+    "backend-catalog": {
+      "id": "af4bfbbef863",
+      "startedAt": "2026-12-21T21:43:13.637235144Z",
+      "imageId": "192c70777c3f"
+    },
+    "web": {
+      "id": "3ed791e66d21",
+      "startedAt": "2026-12-21T21:42:36.862904663Z",
+      "imageId": "c318e336065b"
+    },
+    "backend-insights": {
+      "id": "830cbac084d6",
+      "startedAt": "2026-12-21T21:42:29.765759646Z",
+      "imageId": "297c4636bae5"
+    },
+    "backend-collections": {
+      "id": "a767bc01a1df",
+      "startedAt": "2026-12-21T21:42:19.218403602Z",
+      "imageId": "20e4cc38328b"
+    },
+    "postgres": {
+      "id": "5f8ebf42c4d6",
+      "startedAt": "2026-12-21T21:39:40.724706255Z",
+      "imageId": "eef0c0636c2e"
+    },
+    "kafka": {
+      "id": "e3441ffc00ee",
+      "startedAt": "2026-12-21T21:45:07.492638105Z",
+      "imageId": "4c57cb21e549"
+    }
+  },
+  "checks": [
+    {
+      "step": "initial",
+      "collectionsUI": "1.0.0",
+      "catalogAPI": "1.0.0",
+      "catalogContainer": "8be59bf7f8a8",
+      "catalogImage": "192c70777c3f"
+    },
+    {
+      "step": "frontend update",
+      "collectionsUI": "1.0.1",
+      "catalogAPI": "1.0.0",
+      "catalogContainer": "8be59bf7f8a8",
+      "catalogImage": "192c70777c3f"
+    },
+    {
+      "step": "frontend rollback",
+      "collectionsUI": "1.0.0",
+      "catalogAPI": "1.0.0",
+      "catalogContainer": "8be59bf7f8a8",
+      "catalogImage": "192c70777c3f"
+    },
+    {
+      "step": "backend update",
+      "collectionsUI": "1.0.0",
+      "catalogAPI": "1.0.1",
+      "catalogContainer": "64fe4e1a3ff5",
+      "catalogImage": "a701f63e91cb"
+    },
+    {
+      "step": "backend rollback",
+      "collectionsUI": "1.0.0",
+      "catalogAPI": "1.0.0",
+      "catalogContainer": "af4bfbbef863",
+      "catalogImage": "192c70777c3f"
+    },
+    {
+      "step": "migration",
+      "collectionsUI": "1.0.0",
+      "catalogAPI": "1.0.0",
+      "catalogContainer": "af4bfbbef863",
+      "catalogImage": "192c70777c3f"
+    }
+  ],
+  "ingestionImageId": "7c1e6295868e"
+}

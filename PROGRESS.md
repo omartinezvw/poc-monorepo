@@ -195,3 +195,47 @@ Each topic must fit in driver memory and remain stable during the import.
 Every bundle includes React. Catalog updates take effect on reload.
 The rootless Docker host used API_HOST_IP=10.0.2.2 during verification.
 The three screens list data. Collection creation remains an API operation.
+
+## Phase 7 — Isolated local deployments
+
+### Architectural decisions
+
+- Keep DEV on its original Compose project. CI and PROD-SIM share a release
+  definition with distinct project names, networks, port ranges and volumes.
+  CI removes its resources on exit. PROD-SIM keeps state across starts.
+- Publish local snapshots with SHA-256 receipts and record Docker image IDs.
+  Deploy prebuilt images only. Keep the active JSON manifest and runtime
+  catalog outside application source. Run ingestion separately from deployment.
+- Check Flyway histories and PostgreSQL column contracts before dependent
+  releases. Remember failed migrations until a successful database redeployment.
+  Replace just the selected backend or switch the selected frontend URL.
+
+### Executed tests
+
+- Ran DEV, CI and PROD-SIM simultaneously. Verified separate PostgreSQL ports,
+  volumes and networks, all API health and list responses, module entry URLs,
+  database permission tests and CI teardown. Repeated prod-up without changing
+  the active application containers. Checked all production bind mounts.
+- Deployed Catalog, Collections and Insights. Updated Collections UI from
+  1.0.0 to 1.0.1 and back without restarting any service. Updated Catalog API
+  from 1.0.0 to 1.0.1 and back. Only its container changed, from 8be59bf7f8a8
+  to 64fe4e1a3ff5 and then af4bfbbef863. Verified the original image ID returned.
+  Compared IDs and start times across all steps. See [deployment evidence](infrastructure/release/evidence.json).
+- Rejected changed bytes under an existing frontend version. A deliberately
+  failing Catalog migration rolled back and blocked Collections deployment.
+  An extra test column blocked Catalog deployment. Removed both probes and
+  successfully redeployed the original migration and API.
+- Published synthetic Kafka events and ran the packaged Spark job in PROD-SIM.
+  Verified one event per topic and read The Moon Archive through Nginx after
+  restarting the deployment workflow.
+
+### Known limitations
+
+- Local release storage is required for rollback. Commands are serialized by
+  the operator. Backend replacement can interrupt requests to that backend.
+  The job runs on demand. CI exercises the APIs and database without Kafka.
+- The verification host uses Docker VFS on a small disk. Tests used locally
+  assembled single-layer images with the existing JARs, a reduced Java 21
+  runtime, PostgreSQL 17.6 without JIT, Flyway 11.13.2, Kafka and Spark 4.0.1.
+  The first compact ingestion image lacked jdk.incubator.vector. Version 1.0.1
+  corrected it. The standard Dockerfile builds were not verified on this host.

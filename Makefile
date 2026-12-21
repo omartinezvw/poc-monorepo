@@ -29,3 +29,11 @@ produce ingest:
 
 pipeline-test:
 	pnpm exec nx run catalog-pipeline:test --output-style=static
+
+.PHONY: dev-up publish prod-up prod-status deploy rollback ci prod-produce prod-ingest
+
+dev-up: db-up
+	docker compose up -d web
+
+publish prod-up prod-status deploy rollback ci prod-produce prod-ingest:
+	python3 scripts/release.py $@

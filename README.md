@@ -167,3 +167,74 @@ To publish Catalog locally, bump its package version, run
 its entry URL in the runtime catalog. Nginx serves `dist/frontend/<id>/<version>/`
 under `/artifacts/`. Reload to discover the change. Restore the previous URL
 to roll back while the earlier artifact is available.
+
+## Local environments
+
+| Environment | Compose project | PostgreSQL | APIs | Nginx | Lifetime |
+| --- | --- | --- | --- | --- | --- |
+| DEV | open-modular-platform | 5432 | 8181–8183 | 8090 | Local development |
+| CI | library-ci | 15432 | 18181–18183 | 18090 | One test run |
+| PROD-SIM | library-prod | 25432 | 28181–28183 | 28090 | Persistent |
+
+Each project owns its network and data volumes. DEV runs the APIs on the
+host as described above. `make dev-up` starts DEV PostgreSQL and Nginx.
+CI and PROD-SIM use prebuilt images and read-only release artifacts.
+Run one deployment or CI command at a time.
+
+### Prepare releases
+
+With DEV migrated, build and publish once from the repository root.
+Use the [version list](infrastructure/release/versions.json) for the initial tags.
+
+```sh
+pnpm exec nx run-many -t build --projects='backend-*,frontend-*' --parallel=1
+for module in catalog collections insights; do
+  docker build -t backend-$module:1.0.0 backend/$module
+done
+make publish
+make ci
+make prod-up
+make prod-status
+```
+
+CI starts a fresh stack, checks health, API and module responses and runs
+the database permission tests. It removes its containers, network and
+volumes on exit. PROD-SIM serves http://localhost:28090. The first start
+applies each database release separately. Later starts reuse
+`.deploy/library-prod/manifest.json` and validate existing databases.
+
+### Deploy one component
+
+`make publish` snapshots versioned bundles, migration files and contracts,
+and records local Docker image IDs in `.releases/`. Changed content requires
+a new version. Keep old images and release files for rollback. To publish
+a new build, use `make publish PROJECT=backend-catalog VERSION=1.0.1` after
+building that image tag, or specify the frontend package version after building it.
+
+```sh
+make deploy PROJECT=backend-catalog
+make deploy PROJECT=frontend-collections
+make deploy PROJECT=database-catalog
+make rollback PROJECT=frontend-collections VERSION=1.0.0
+make rollback PROJECT=backend-catalog VERSION=1.0.0
+```
+
+An explicit `VERSION` overrides the version list. Frontend deployment switches
+the external catalog on reload. Backend deployment targets just one service.
+Flyway validation and column checks gate dependent deployments. A failed
+migration blocks them until a successful database redeployment. Database
+changes require forward fixes. Rollback never runs down migrations.
+
+### Optional Catalog job
+
+Build and publish the job separately. Deployment selects its image without
+starting a batch. Kafka starts on demand inside the PROD-SIM network.
+
+```sh
+docker build -t library-spark:4.0.1 data-pipelines/catalog
+docker build -f infrastructure/release/ingestion.Dockerfile -t ingestion-catalog:1.0.1 .
+make publish PROJECT=ingestion-catalog
+make deploy PROJECT=ingestion-catalog
+make prod-produce
+make prod-ingest
+```

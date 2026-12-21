@@ -1,0 +1,13 @@
+{
+  "database-catalog": "1.0.0",
+  "database-collections": "1.0.0",
+  "database-insights": "1.0.0",
+  "backend-catalog": "1.0.0",
+  "backend-collections": "1.0.0",
+  "backend-insights": "1.0.0",
+  "frontend-shell": "1.0.0",
+  "frontend-catalog": "1.0.1",
+  "frontend-collections": "1.0.0",
+  "frontend-insights": "1.0.0",
+  "ingestion-catalog": "1.0.1"
+}
