@@ -72,7 +72,7 @@ def publish(key, v):
     with tempfile.TemporaryDirectory(dir=store) as tmp:
         folder = Path(tmp)
         if kind == "frontend":
-            src = Path("dist/frontend") / module / v
+            src = Path("dist/frontend") / module / os.getenv("BUNDLE_VERSION", v)
             shutil.copyfile(src / "entry.js", folder / "entry.js")
             if module == "shell":
                 shutil.copyfile(src / "entry.css", folder / "entry.css")
@@ -167,9 +167,23 @@ def deploy(key, v, initial=False):
     if kind == "backend":
         compose("up", "-d", "--no-deps", "--no-build", key)
         ready(ports[module], "actuator/health")
+        ready(ports[module], {"catalog": "books", "collections": "collections", "insights": "statistics"}[module])
+    if kind == "ingestion":
+        compose("run", "--rm", "--no-deps", key, "-c", "import schemas, pyspark, psycopg2")
     active[key] = v
     if kind == "frontend" and not initial:
         frontend()
+        route = f"/artifacts/{module}/{v}/entry.js"
+        try:
+            if module != "shell" and not any(e["entry"] == route for e in ready(8090, "modules.json")):
+                raise SystemExit("Module missing from runtime catalog")
+            with urlopen(f"http://127.0.0.1:{prefix}8090" + route, timeout=5) as response:
+                if response.read() != (artifact(key, v) / "entry.js").read_bytes():
+                    raise SystemExit("Unexpected frontend bundle")
+        except (Exception, SystemExit):
+            active.update(json.loads(manifest.read_text()))
+            frontend()
+            raise
     write(manifest, json.dumps(active, indent=2) + "\n")
 
 

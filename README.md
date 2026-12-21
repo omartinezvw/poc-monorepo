@@ -192,7 +192,7 @@ for module in catalog collections insights; do
   docker build -t backend-$module:1.0.0 backend/$module
 done
 make publish
-make ci
+make integration
 make prod-up
 make prod-status
 ```

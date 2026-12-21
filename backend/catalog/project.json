@@ -1,5 +1,6 @@
 {
   "name": "backend-catalog",
+  "implicitDependencies": ["db-catalog", "database-contracts"],
   "targets": {
     "build": { "command": "./gradlew :backend:catalog:bootJar", "cache": false },
     "test": { "command": "./gradlew :backend:catalog:test", "cache": false }

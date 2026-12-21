@@ -1,5 +1,6 @@
 {
   "name": "catalog-pipeline",
+  "implicitDependencies": ["database-contracts"],
   "targets": {
     "produce": { "command": "docker compose run --rm --build pyspark /pipeline/producer.py", "cache": false },
     "ingest": { "command": "docker compose run --rm --build pyspark /pipeline/ingest.py", "cache": false },

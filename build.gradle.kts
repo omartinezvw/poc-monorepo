@@ -12,5 +12,5 @@ dependencies {
 tasks.register<JavaExec>("generateCatalog") {
     classpath = jooq
     mainClass.set("org.jooq.codegen.GenerationTool")
-    args("contracts/database/jooq.xml")
+    args(System.getenv("JOOQ_CONFIG") ?: "contracts/database/jooq.xml")
 }
