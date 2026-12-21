@@ -1,4 +1,28 @@
-plugins { base }
+plugins {
+    base
+    kotlin("jvm") apply false
+    id("org.springframework.boot") apply false
+}
+
+project(":backend").subprojects {
+    apply(plugin = "org.jetbrains.kotlin.jvm")
+    apply(plugin = "org.springframework.boot")
+    repositories { mavenCentral() }
+    dependencies {
+        add("implementation", platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
+        add("implementation", "org.springframework.boot:spring-boot-starter-web")
+        add("implementation", "org.springframework.boot:spring-boot-starter-actuator")
+        add("implementation", "com.fasterxml.jackson.module:jackson-module-kotlin")
+        add("implementation", kotlin("reflect"))
+        add("runtimeOnly", "org.postgresql:postgresql")
+        add("testImplementation", "org.springframework.boot:spring-boot-starter-test")
+        add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher")
+    }
+    tasks.withType<Test>().configureEach {
+        useJUnitPlatform()
+        outputs.upToDateWhen { false }
+    }
+}
 
 repositories { mavenCentral() }
 

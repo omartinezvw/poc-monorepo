@@ -46,10 +46,10 @@ versions = json.loads(path.read_text())
 for key in versions:
     if key.startswith("backend-"):
         versions[key] = sys.argv[2]
+Path("all.json").write_text(json.dumps(versions))
+del versions["backend-reviews"], versions["frontend-reviews"]
 path.write_text(json.dumps(versions))
 PY
-cp "$versions" all.json
-sed -i 's/"backend-reviews": "[^"]*", //;s/"frontend-reviews": "[^"]*", //' "$versions"
 make publish prod-up
 mv all.json "$versions"
 export COMPOSE_FILE=compose.release.yaml
@@ -58,7 +58,7 @@ snapshot() {
   docker inspect --format '{{.Name}} {{.Id}} {{.State.StartedAt}} {{.Config.Image}}' $(docker compose ps -q) | sort
 }
 snapshot | tee original
-sha256sum .releases/frontend/shell/*/entry.js > shell.sha
+stat -c '%i %y %n' dist/frontend/shell/*/entry.js > shell.stat
 test ! -d dist/frontend/reviews
 mv gradlew gradlew.disabled
 nx run-many -t build test --projects=backend-reviews,frontend-reviews --parallel=1
@@ -67,12 +67,12 @@ for project in backend-reviews frontend-reviews; do
   make publish deploy PROJECT=$project
 done
 mv gradlew.disabled gradlew
-sha256sum -c shell.sha
+stat -c '%i %y %n' dist/frontend/shell/*/entry.js | diff shell.stat -
 snapshot | grep -v backend-reviews | diff original -
 cat "$manifest"
 echo 'PASS 18-19 Angular and Node onboarding without a shell build or Gradle wrapper'
 
-snapshot > baseline
+snapshot | tee baseline
 sql() { docker compose exec -T postgres psql -XAt -U postgres -d library -v ON_ERROR_STOP=1 -c "$1"; }
 api=http://127.0.0.1:38090/api
 consumers() {
@@ -106,14 +106,14 @@ snapshot | diff baseline -
 make deploy PROJECT=database-catalog VERSION=$version
 echo 'PASS 13 failed migration blocked dependent deployment'
 
-sha256sum dist/frontend/{collections,reviews,shell}/*/entry.js > hosts.sha
+stat -c '%i %y %n' {dist,.releases}/frontend/{collections,reviews,shell}/*/entry.js > hosts.stat
 sed -i 's/Search by book title/Find a library book/' frontend/book-finder/entry.jsx
 file=frontend/book-finder/entry.jsx
 test "$(pnpm exec nx show projects --affected --files=$file --json)" = '["frontend-book-finder"]'
 nx affected -t build test --files=$file
 make publish PROJECT=frontend-book-finder VERSION=$next BUNDLE_VERSION=1.0.1
 python3 scripts/browser_acceptance.py "$next"
-sha256sum -c hosts.sha
+stat -c '%i %y %n' {dist,.releases}/frontend/{collections,reviews,shell}/*/entry.js | diff hosts.stat -
 snapshot | diff baseline -
 echo 'PASS 14-15 20-23 selective widget update, both hosts, rollback and error isolation'
 
