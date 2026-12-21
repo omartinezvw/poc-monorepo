@@ -1,0 +1,272 @@
+{
+  "version": 1,
+  "tables": {
+    "catalog.book_v1": [
+      {
+        "name": "id",
+        "type": "bigint",
+        "nullable": true,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "nullable": true,
+        "precision": null,
+        "scale": null,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "author_id",
+        "type": "bigint",
+        "nullable": true,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "author_name",
+        "type": "text",
+        "nullable": true,
+        "precision": null,
+        "scale": null,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "pages",
+        "type": "integer",
+        "nullable": true,
+        "precision": 32,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "price",
+        "type": "numeric",
+        "nullable": true,
+        "precision": 10,
+        "scale": 2,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      }
+    ],
+    "collections.collection": [
+      {
+        "name": "id",
+        "type": "bigint",
+        "nullable": false,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "nullable": false,
+        "precision": null,
+        "scale": null,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "book_id",
+        "type": "bigint",
+        "nullable": false,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      }
+    ],
+    "collections.collection_v1": [
+      {
+        "name": "id",
+        "type": "bigint",
+        "nullable": true,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "nullable": true,
+        "precision": null,
+        "scale": null,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "book_id",
+        "type": "bigint",
+        "nullable": true,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      }
+    ],
+    "ingestion.author": [
+      {
+        "name": "id",
+        "type": "bigint",
+        "nullable": false,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "nullable": false,
+        "precision": null,
+        "scale": null,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      }
+    ],
+    "ingestion.book": [
+      {
+        "name": "id",
+        "type": "bigint",
+        "nullable": false,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "nullable": false,
+        "precision": null,
+        "scale": null,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "author_id",
+        "type": "bigint",
+        "nullable": false,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      }
+    ],
+    "ingestion.book_metadata": [
+      {
+        "name": "book_id",
+        "type": "bigint",
+        "nullable": false,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "pages",
+        "type": "integer",
+        "nullable": false,
+        "precision": 32,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "price",
+        "type": "numeric",
+        "nullable": false,
+        "precision": 10,
+        "scale": 2,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      }
+    ],
+    "insights.snapshot": [
+      {
+        "name": "id",
+        "type": "bigint",
+        "nullable": false,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "collection_id",
+        "type": "bigint",
+        "nullable": false,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "nullable": false,
+        "precision": null,
+        "scale": null,
+        "datetime_precision": 6,
+        "length": null,
+        "default": "now()",
+        "identity": false
+      }
+    ]
+  }
+}

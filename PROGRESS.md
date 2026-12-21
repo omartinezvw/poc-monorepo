@@ -84,3 +84,31 @@ image. Local passwords are public and unsuitable for shared environments.
 - Verified schema owners, runtime writes to owned tables, both granted reads,
   denied direct reads and cross-module writes, and rejected runtime DDL.
   Confirmed rollback left no synthetic rows in book, collection or snapshot.
+
+## Phase 3 — Database contracts
+
+### Architectural decisions
+
+- Read PostgreSQL column metadata through Compose and psql. Exclude Flyway histories.
+  Track v1 JSON and Spark definitions for five tables and two views.
+- Generate local Kotlin sources from catalog and ingestion with jOOQ 3.19.24
+  using catalog_runtime. Keep generated Kotlin out of Git.
+- Separate backward compatibility from strict drift validation. Block incompatible
+  overwrites of the saved contract. Run all four Nx targets without caching.
+
+### Executed tests
+
+- Passed Make targets contracts-test, contracts-generate, contracts-compatibility,
+  contracts-validate and check. Repeated jOOQ generation changed zero files.
+- On a disposable schema-only copy, accepted a nullable addition while reporting
+  drift. Detected a removal, type change, tightened nullability and required
+  addition without a default. Allowed a defaulted addition. Verified cleanup.
+- Imported all seven StructTypes with pyspark-client 4.0.1 and checked decimal
+  precision, scale and nullability. Compiled the 14 Kotlin files with Kotlin 2.0.21.
+
+### Known limitations
+
+Drift covers column metadata and Spark definitions. It does not check constraints,
+indexes, grants, view bodies or Kotlin files. View nullability follows PostgreSQL
+metadata. Unsupported Spark types stop generation. Run checks before refreshing
+artifacts and use a database containing only reviewed Flyway changes.

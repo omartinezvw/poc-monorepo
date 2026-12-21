@@ -1,0 +1,12 @@
+{
+  "name": "database-contracts",
+  "targets": {
+    "generate": {
+      "command": "python3 contracts/database/contracts.py generate && ./gradlew generateCatalog",
+      "cache": false
+    },
+    "validate": { "command": "python3 contracts/database/contracts.py validate", "cache": false },
+    "compatibility": { "command": "python3 contracts/database/contracts.py compatibility", "cache": false },
+    "test": { "command": "python3 -B contracts/database/test_contracts.py", "cache": false }
+  }
+}

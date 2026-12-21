@@ -45,3 +45,26 @@ Run one project with `pnpm exec nx run db-catalog:migrate` or
 Replace `db-catalog` with either of the other project names as needed.
 
 See the [project rules](AGENTS.md) and [progress](PROGRESS.md).
+
+## Database contracts
+
+Run `make migrate` first. The migrated PostgreSQL schemas are the source of truth.
+Use Python 3.10+ and the workspace tools above. Python calls psql in the Compose
+container. Generating definitions requires no local PySpark installation.
+
+| Make command | Nx target on `database-contracts` | Purpose |
+| --- | --- | --- |
+| `make contracts-compatibility` | `compatibility` | Compare live columns with the saved contract before regeneration |
+| `make contracts-validate` | `validate` | Fail on any column drift or stale Spark definitions |
+| `make contracts-generate` | `generate` | Refresh compatible JSON, PySpark and Catalog Kotlin outputs |
+| `make contracts-test` | `test` | Exercise changes in a disposable schema-only database copy |
+
+[Version 1](contracts/database/v1/) contains the JSON manifest and PySpark
+`schemas` dictionary keyed by qualified relation name. Review their diffs after
+generation. jOOQ writes local, Git-ignored sources to `contracts/database/v1/kotlin/`.
+Run `./gradlew generateCatalog` for Kotlin alone.
+
+A nullable addition passes compatibility but triggers drift until regenerated.
+Generation refuses to overwrite v1 for removals, type changes, tightened nullability
+or new required columns without a default or identity on existing relations.
+Preserve v1 and introduce a new version for breaking changes.

@@ -1,0 +1,22 @@
+<configuration xmlns="http://www.jooq.org/xsd/jooq-codegen-3.19.0.xsd">
+  <jdbc>
+    <url>jdbc:postgresql://127.0.0.1:5432/library</url>
+    <user>catalog_runtime</user>
+    <password>local_catalog_runtime</password>
+  </jdbc>
+  <generator>
+    <name>org.jooq.codegen.KotlinGenerator</name>
+    <database>
+      <name>org.jooq.meta.postgres.PostgresDatabase</name>
+      <schemata>
+        <schema><inputSchema>catalog</inputSchema></schema>
+        <schema><inputSchema>ingestion</inputSchema></schema>
+      </schemata>
+      <excludes>flyway_schema_history</excludes>
+    </database>
+    <target>
+      <packageName>library.catalog</packageName>
+      <directory>contracts/database/v1/kotlin</directory>
+    </target>
+  </generator>
+</configuration>

@@ -16,3 +16,8 @@ migrate validate: db-up
 
 db-test: migrate
 	docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d library < database/test.sql
+
+.PHONY: contracts-generate contracts-validate contracts-compatibility contracts-test
+
+contracts-generate contracts-validate contracts-compatibility contracts-test: db-up
+	pnpm exec nx run database-contracts:$(@:contracts-%=%) --output-style=static
