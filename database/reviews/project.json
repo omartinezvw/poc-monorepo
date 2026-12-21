@@ -1,0 +1,11 @@
+{
+  "name": "db-reviews",
+  "targets": {
+    "migrate": {
+      "dependsOn": [{ "projects": ["db-catalog"], "target": "migrate" }],
+      "command": "docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U postgres library < database/reviews/bootstrap.sql && docker compose run --rm reviews migrate",
+      "cache": false
+    },
+    "validate": { "command": "docker compose run --rm reviews validate", "cache": false }
+  }
+}

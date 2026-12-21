@@ -12,7 +12,7 @@ SELECT row_to_json(c) FROM (
            datetime_precision, character_maximum_length AS length,
            column_default AS "default", is_identity = 'YES' AS identity
     FROM information_schema.columns
-    WHERE table_schema IN ('ingestion', 'catalog', 'collections', 'insights')
+    WHERE table_schema IN ('ingestion', 'catalog', 'collections', 'insights', 'reviews')
       AND table_name <> 'flyway_schema_history'
     ORDER BY table_schema, table_name, ordinal_position
 ) c
@@ -31,7 +31,7 @@ def inspect(database):
     for line in sql(database, QUERY).splitlines():
         column = json.loads(line)
         tables.setdefault(column.pop("relation"), []).append(column)
-    if {name.split('.')[0] for name in tables} != {'catalog', 'ingestion', 'collections', 'insights'}:
+    if {name.split('.')[0] for name in tables} != {'catalog', 'ingestion', 'collections', 'insights', 'reviews'}:
         raise SystemExit("Missing schema objects. Run make migrate.")
     return {"version": 1, "tables": tables}
 

@@ -46,6 +46,12 @@ services:
       - ./database/insights/sql:/flyway/sql:ro
       - ./database/insights/flyway.conf:/flyway/conf/flyway.conf:ro
 
+  reviews:
+    <<: *flyway
+    volumes:
+      - ./database/reviews/sql:/flyway/sql:ro
+      - ./database/reviews/flyway.conf:/flyway/conf/flyway.conf:ro
+
   kafka:
     image: ${KAFKA_IMAGE:-apache/kafka-native:4.0.1}
     ports:

@@ -4,3 +4,6 @@ packages:
 allowBuilds:
   nx: true
   esbuild: true
+  '@prisma/client': false
+  '@prisma/engines': false
+  prisma: false

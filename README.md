@@ -1,8 +1,8 @@
 # open-modular-platform
 
 A fictional digital library with synthetic data. Nx orchestrates a Gradle Kotlin DSL
-build and three independent Flyway projects. pnpm discovers packages under
-`frontend/*` and `backend/*`. Three independent Spring Boot APIs share PostgreSQL.
+build and four independent Flyway projects. pnpm discovers packages under
+`frontend/*` and `backend/*`. Three Spring Boot APIs and an Express API share PostgreSQL.
 
 ## Workspace
 
@@ -34,6 +34,7 @@ All credentials are public development defaults for local use only.
 | db-catalog | ingestion, catalog | None |
 | db-collections | collections | catalog.book_v1 |
 | db-insights | insights | collections.collection_v1 |
+| db-reviews | reviews | catalog.book_v1 |
 
 Each module's `<module>_migration` role owns its schemas and a separate
 `flyway_schema_history` in the module's namesake schema. The `<module>_runtime`
@@ -138,9 +139,44 @@ Creation returns 201, or 409 for a duplicate ID or unknown book.
 Statistics include each collection's snapshot count and latest timestamp.
 Collections without snapshots return zero and a null timestamp.
 
-## React frontends
+## Reviews
 
-Start the three APIs on the host. From the repository root run:
+After `make migrate`, use the Reviews runtime account to introspect PostgreSQL.
+Flyway owns all DDL. Keep the introspected schema in Git. Repeat the pull
+after changing ratings. Client generation only needs the saved schema.
+
+```sh
+export DATABASE_URL='postgresql://reviews_runtime:local_reviews_runtime@127.0.0.1:5432/library?schema=reviews'
+pnpm exec nx run backend-reviews:introspect
+pnpm exec nx run backend-reviews:test
+pnpm exec nx run frontend-reviews:test
+pnpm --dir backend/reviews start
+```
+
+The Express API listens on 8184. Use `GET /health`, `GET /ratings` and
+`POST /ratings` with `{"book_id":"201","score":4}` for an existing book.
+Scores range from 1 to 5. IDs are returned as strings to preserve bigint
+precision. The API reads titles through Catalog's public view.
+Angular loads book choices from the Catalog API and uses `/api/reviews/ratings`.
+
+For an existing PROD-SIM, build only the two Reviews targets above, then
+run the following from the root with an unused version.
+
+```sh
+export VERSION=1.0.0
+docker build -t backend-reviews:$VERSION backend/reviews
+for project in database-reviews backend-reviews frontend-reviews; do
+  make publish PROJECT=$project && make deploy PROJECT=$project || break
+done
+```
+
+The database release provisions roles and grants on existing installations.
+Nginx reloads its proxy configuration in place. The frontend release carries
+its own catalog entry. Reload http://localhost:28090/#/reviews to discover it.
+
+## Frontends
+
+Start the four APIs on the host. From the repository root run:
 
 ```sh
 make install
@@ -161,7 +197,7 @@ synchronous `mount(element)` and `unmount(element)` exports. Only publish truste
 entries because imported code runs in the shell's origin.
 
 Native dynamic imports keep deployment independent without Module Federation
-configuration or a shared runtime. Each esbuild bundle includes its own React.
+configuration or a shared runtime. Each bundle includes its own framework. Reviews uses Angular 21.
 To publish Catalog locally, bump its package version, run
 `pnpm exec nx run frontend-catalog:test` (which builds first), then change only
 its entry URL in the runtime catalog. Nginx serves `dist/frontend/<id>/<version>/`
@@ -172,9 +208,9 @@ to roll back while the earlier artifact is available.
 
 | Environment | Compose project | PostgreSQL | APIs | Nginx | Lifetime |
 | --- | --- | --- | --- | --- | --- |
-| DEV | open-modular-platform | 5432 | 8181–8183 | 8090 | Local development |
-| CI | library-ci | 15432 | 18181–18183 | 18090 | One test run |
-| PROD-SIM | library-prod | 25432 | 28181–28183 | 28090 | Persistent |
+| DEV | open-modular-platform | 5432 | 8181–8184 | 8090 | Local development |
+| CI | library-ci | 15432 | 18181–18184 | 18090 | One test run |
+| PROD-SIM | library-prod | 25432 | 28181–28184 | 28090 | Persistent |
 
 Each project owns its network and data volumes. DEV runs the APIs on the
 host as described above. `make dev-up` starts DEV PostgreSQL and Nginx.
@@ -188,7 +224,7 @@ Use the [version list](infrastructure/release/versions.json) for the initial tag
 
 ```sh
 pnpm exec nx run-many -t build --projects='backend-*,frontend-*' --parallel=1
-for module in catalog collections insights; do
+for module in catalog collections insights reviews; do
   docker build -t backend-$module:1.0.0 backend/$module
 done
 make publish

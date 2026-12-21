@@ -1,0 +1,23 @@
+{
+  "name": "backend-reviews",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "introspect": "prisma db pull",
+    "build": "prisma generate --config generate.config.ts && tsc --noEmit && node build.mjs",
+    "test": "node --test test.cjs",
+    "start": "node dist/api.cjs"
+  },
+  "nx": { "targets": { "test": { "dependsOn": ["build"] } } },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "@prisma/adapter-pg": "6.19.0",
+    "express": "5.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.5",
+    "@types/node": "24.10.1",
+    "prisma": "6.19.0",
+    "typescript": "5.9.3"
+  }
+}

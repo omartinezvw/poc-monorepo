@@ -275,3 +275,41 @@ The three screens list data. Collection creation remains an API operation.
   verification. No deployment runner was provisioned. Releases are local
   and serialized. A later component failure preserves earlier successful
   deployments. Backend recovery uses explicit rollback.
+
+## Phase 9 — Reviews
+
+Recorded the active manifest and full container IDs and start times before
+deployment. All existing entries and start times matched afterward.
+
+| Module | Database | Backend | Frontend | Backend container before and after |
+| --- | --- | --- | --- | --- |
+| Catalog | 1.0.0 | 1.0.0 | 1.0.1 | af4bfbbef863 |
+| Collections | 1.0.0 | 1.0.0 | 1.0.0 | a767bc01a1df |
+| Insights | 1.0.0 | 1.0.0 | 1.0.0 | 830cbac084d6 |
+| Reviews | 1.0.0 | 1.0.0 | 1.0.0 | new 3867a3fdd7cd |
+
+Shell 1.0.0, ingestion 1.0.1, Nginx 3ed791e66d21, PostgreSQL 5f8ebf42c4d6
+and Kafka e3441ffc00ee were retained. Nginx reloaded its routes in place.
+
+- Applied and validated Reviews V1 independently on persistent PostgreSQL.
+  Verified reviews_migration ownership, separate history, runtime grants,
+  forbidden DDL and direct ingestion access. Regenerated and validated contracts.
+- Introspected rating with Prisma db pull. Express uses the generated client
+  for writes and parameterized reads through catalog.book_v1. No Prisma DDL.
+- Nx built and tested only the two Reviews applications locally. Deployment
+  ran with Java, Gradle, npm and pnpm blocked on PATH. No guard was invoked.
+  The affected plan selected only the three Reviews releases.
+- Verified health, 400 for an invalid score and 404 for an unknown book.
+  Headless Chromium detected Angular 21.0.6 inside the unchanged React shell,
+  rated The Moon Archive 4/5, navigated to Catalog and back and confirmed
+  persisted ratings. Two synthetic ratings were saved during verification.
+
+### Known limitations
+
+- The Prisma native engine download returned HTTP 403 here. Local db pull
+  used the Prisma JavaScript schema engine with temporary PostgreSQL metadata
+  mappings for name and char. Restored the adapter before generating and
+  testing the client. Normal introspection requires the Prisma CLI engine.
+- Docker VFS disk limits required a single-layer local image with Node
+  24.22.3, its runtime libraries and the compiled bundle. The standard
+  Node Alpine Dockerfile was not built locally.

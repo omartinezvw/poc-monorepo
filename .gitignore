@@ -13,3 +13,4 @@ contracts/database/v*/kotlin/
 
 .releases/
 .deploy/
+/backend/reviews/generated/

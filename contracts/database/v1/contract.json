@@ -267,6 +267,41 @@
         "default": "now()",
         "identity": false
       }
+    ],
+    "reviews.rating": [
+      {
+        "name": "id",
+        "type": "bigint",
+        "nullable": false,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": true
+      },
+      {
+        "name": "book_id",
+        "type": "bigint",
+        "nullable": false,
+        "precision": 64,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      },
+      {
+        "name": "score",
+        "type": "integer",
+        "nullable": false,
+        "precision": 32,
+        "scale": 0,
+        "datetime_precision": null,
+        "length": null,
+        "default": null,
+        "identity": false
+      }
     ]
   }
 }

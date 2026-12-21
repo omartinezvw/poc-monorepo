@@ -42,6 +42,13 @@ services:
     image: ${BACKEND_INSIGHTS:-backend-insights:unpublished}
     ports: ["127.0.0.1:${PREFIX}8183:8183"]
 
+  backend-reviews:
+    image: ${BACKEND_REVIEWS:-backend-reviews:unpublished}
+    pull_policy: never
+    environment:
+      DATABASE_URL: postgresql://reviews_runtime:local_reviews_runtime@postgres:5432/library?schema=reviews
+    ports: ["127.0.0.1:${PREFIX}8184:8184"]
+
   web:
     image: nginx:1.28.0-alpine
     ports: ["127.0.0.1:${PREFIX}8090:80"]

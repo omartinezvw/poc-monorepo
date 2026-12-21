@@ -38,4 +38,9 @@ schemas = {
         T.StructField('collection_id', T.LongType(), False),
         T.StructField('created_at', T.TimestampType(), False),
     ]),
+    'reviews.rating': T.StructType([
+        T.StructField('id', T.LongType(), False),
+        T.StructField('book_id', T.LongType(), False),
+        T.StructField('score', T.IntegerType(), False),
+    ]),
 }
