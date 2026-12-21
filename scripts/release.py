@@ -21,6 +21,8 @@ version = os.getenv("VERSION") or defaults.get(project)
 ci = action == "ci"
 name = "library-ci" if ci else "library-prod"
 prefix = "1" if ci else "2"
+if os.getenv("ACCEPTANCE_ID"):
+    name, prefix = "library-test-" + os.environ["ACCEPTANCE_ID"], "3"
 os.environ.update(COMPOSE_PROJECT_NAME=name, COMPOSE_FILE="compose.release.yaml", PREFIX=prefix)
 store = Path(".releases")
 state = Path(".deploy") / name
@@ -28,6 +30,8 @@ runtime = state / "runtime"
 manifest = state / "manifest.json"
 active = json.loads(manifest.read_text()) if manifest.exists() and not ci else {}
 ports = {"catalog": 8181, "collections": 8182, "insights": 8183, "reviews": 8184, "book-finder": 8185}
+routes = {"catalog": "books", "collections": "collections", "insights": "statistics",
+          "reviews": "ratings", "book-finder": "books/search?q=example"}
 dependencies = {"catalog": ["catalog"], "collections": ["catalog", "collections"],
                 "insights": ["collections", "insights"], "reviews": ["catalog", "reviews"], "book-finder": ["catalog", "book-finder"], "shell": []}
 
@@ -193,7 +197,7 @@ def deploy(key, v, initial=False):
         if module in ("reviews", "book-finder") and not initial:
             compose("exec", "-T", "web", "nginx", "-s", "reload")
         ready(ports[module], "health" if module == "reviews" else "actuator/health")
-        ready(ports[module], {"catalog": "books", "collections": "collections", "insights": "statistics", "reviews": "ratings", "book-finder": "books/search?q=example"}[module])
+        ready(ports[module], routes[module])
     if kind == "ingestion":
         compose("run", "--rm", "--no-deps", key, "-c", "import schemas, pyspark, psycopg2")
     active[key] = v
@@ -229,8 +233,9 @@ def up():
             deploy(key, active.get(key, default), initial=True)
     frontend()
     compose("up", "-d", "--no-deps", "web")
-    for route in ("catalog/books", "collections/collections", "insights/statistics", "reviews/ratings", "book-finder/books/search?q=example"):
-        ready(8090, "api/" + route)
+    for module, route in routes.items():
+        if "backend-" + module in active:
+            ready(8090, f"api/{module}/{route}")
     for entry in ready(8090, "modules.json"):
         with urlopen(f"http://127.0.0.1:{prefix}8090" + entry["entry"], timeout=5) as response:
             if response.headers.get_content_type() != "application/javascript":

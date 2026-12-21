@@ -1,5 +1,6 @@
 name: CI
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -20,7 +21,12 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_21_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           npm install -g pnpm@11.25.0
-          make install
-          make ci
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git diff --quiet "$BASE" HEAD -- scripts/acceptance.sh scripts/browser_acceptance.py; then
+            python3 -m pip install playwright==1.56.0
+            make acceptance
+          else
+            make install
+            make ci
+          fi
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

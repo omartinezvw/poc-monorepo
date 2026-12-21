@@ -45,3 +45,7 @@ ci cd:
 
 integration:
 	python3 scripts/release.py ci
+
+.PHONY: acceptance
+acceptance:
+	bash scripts/acceptance.sh
