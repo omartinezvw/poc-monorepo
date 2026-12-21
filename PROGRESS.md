@@ -55,3 +55,32 @@ There are no runtime tests to execute.
 Java could not resolve the Gradle distribution host in the verification environment.
 The wrapper used the official ZIP downloaded with curl and verified against its SHA-256 checksum.
 The check validates build configuration only. No applications, services or CI workflows exist yet.
+
+## Phase 2 — Local PostgreSQL
+
+### Architectural decisions
+
+- Use PostgreSQL 17.6 Alpine and Flyway 11.13.2 Alpine in Docker Compose.
+  Initialize roles and schema ownership once on a fresh volume.
+- Catalog owns ingestion and catalog. Collections and Insights each own one schema.
+  Each migration role manages its own Flyway history. Runtime grants exclude DDL and history tables.
+- Grant Collections read access to catalog.book_v1 and Insights read access to
+  collections.collection_v1. Keep cross-module IDs independent of migration order.
+- Run uncached Nx targets serially in Make to limit local disk usage.
+
+### Known limitations
+
+The verification host's Docker storage driver exhausted disk space with the original
+image layers. A temporary Compose override used a single-layer copy of the official
+Flyway Alpine filesystem with the same CLI version. The repository uses the original
+image. Local passwords are public and unsuitable for shared environments.
+
+### Executed tests
+
+- Passed `docker compose config -q` and started PostgreSQL on a fresh volume.
+- Passed `make db-test validate` with the temporary image override. All three Nx
+  migration and validation targets succeeded. Each history had one successful V1
+  entry installed by the corresponding migration role.
+- Verified schema owners, runtime writes to owned tables, both granted reads,
+  denied direct reads and cross-module writes, and rejected runtime DDL.
+  Confirmed rollback left no synthetic rows in book, collection or snapshot.

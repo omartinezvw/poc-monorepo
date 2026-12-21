@@ -1,0 +1,7 @@
+{
+  "name": "db-collections",
+  "targets": {
+    "migrate": { "command": "docker compose run --rm collections migrate", "cache": false },
+    "validate": { "command": "docker compose run --rm collections validate", "cache": false }
+  }
+}

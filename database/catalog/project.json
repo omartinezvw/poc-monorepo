@@ -1,0 +1,7 @@
+{
+  "name": "db-catalog",
+  "targets": {
+    "migrate": { "command": "docker compose run --rm catalog migrate", "cache": false },
+    "validate": { "command": "docker compose run --rm catalog validate", "cache": false }
+  }
+}
