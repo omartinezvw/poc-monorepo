@@ -1,0 +1,7 @@
+{
+  "name": "backend-collections",
+  "targets": {
+    "build": { "command": "./gradlew :backend:collections:bootJar", "cache": false },
+    "test": { "command": "./gradlew :backend:collections:test", "cache": false }
+  }
+}

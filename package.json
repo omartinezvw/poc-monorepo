@@ -8,7 +8,7 @@
   "nx": {
     "targets": {
       "check": {
-        "command": "./gradlew check"
+        "command": "./gradlew :check"
       }
     }
   }

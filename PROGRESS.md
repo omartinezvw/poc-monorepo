@@ -139,3 +139,33 @@ The Spark image exceeded available disk space. Tests ran PySpark on the host
 with the same connector jars. The Docker build and containerized Spark commands
 remain unverified. PySpark emitted socket ResourceWarnings during collection.
 Each topic must fit in driver memory and remain stable during the import.
+
+## Phase 5 — Independent Kotlin APIs
+
+### Architectural decisions
+
+- Use Kotlin 2.1.21 and Spring Boot 3.5.7 with separate Gradle subprojects,
+  executable JARs, runtime settings, Dockerfiles and uncached Nx build/test targets.
+  Keep the root check independent of PostgreSQL by selecting the root Gradle task.
+- Catalog compiles generated jOOQ sources and reads catalog.book_v1.
+  Collections and Insights use Spring Data JPA with schema validation.
+  Each API uses its own runtime role and disables Flyway at startup.
+- Collections accepts caller-supplied bigint IDs because the table has no ID default.
+  Its insert checks the Catalog view. Insights counts snapshots and reports the
+  most recent timestamp for each collection visible in collections.collection_v1.
+
+### Executed tests
+
+- Built each executable JAR through Nx. Passed five Spring Boot integration tests
+  against PostgreSQL covering runtime roles, health, listing, a book without
+  metadata and rejection of an unknown book.
+- Started each JAR alone on ports 8181 through 8183 and verified HTTP health.
+  Read the imported book, created a collection (201), retried its ID (409),
+  checked the joined title and verified a snapshot count and timestamp.
+  Removed the temporary collection and snapshot.
+
+### Known limitations
+
+- Catalog compilation needs the migrated database for jOOQ generation.
+  Integration tests require the migrated schemas. All three applications
+  were exercised as JARs. Docker image builds were not tested.

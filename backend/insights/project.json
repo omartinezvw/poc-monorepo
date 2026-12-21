@@ -1,0 +1,7 @@
+{
+  "name": "backend-insights",
+  "targets": {
+    "build": { "command": "./gradlew :backend:insights:bootJar", "cache": false },
+    "test": { "command": "./gradlew :backend:insights:test", "cache": false }
+  }
+}

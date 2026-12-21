@@ -2,7 +2,7 @@
 
 A fictional digital library with synthetic data. Nx orchestrates a Gradle Kotlin DSL
 build and three independent Flyway projects. pnpm discovers packages under
-`frontend/*` and `backend/*`. There are no applications yet.
+`frontend/*` and `backend/*`. Three independent Spring Boot APIs share PostgreSQL.
 
 ## Workspace
 
@@ -95,3 +95,45 @@ There are no stored consumer positions or checkpoints. The job processes
 `author`, `book` and `book-metadata` separately in foreign-key order, writing
 to `ingestion.author`, `ingestion.book` and `ingestion.book_metadata`.
 Missing keys remain in PostgreSQL. Each topic must fit in driver memory.
+
+## Kotlin APIs
+
+Run `make migrate` before building Catalog or testing and starting any API.
+Each backend uses its own runtime account and starts independently. Flyway is
+disabled at startup. Hibernate validates the Collections and Insights mappings.
+Catalog generates jOOQ sources from the migrated database during compilation.
+
+| Nx project | Port | Routes | Data source |
+| --- | --- | --- | --- |
+| backend-catalog | 8181 | GET /books | catalog.book_v1 |
+| backend-collections | 8182 | GET and POST /collections | collections.collection and catalog.book_v1 |
+| backend-insights | 8183 | GET /statistics | insights.snapshot and collections.collection_v1 |
+
+Replace `catalog` with `collections` or `insights` to build, test and run one API.
+
+```sh
+pnpm exec nx run backend-catalog:build
+pnpm exec nx run backend-catalog:test
+java -jar backend/catalog/build/libs/catalog.jar
+```
+
+All APIs expose `GET /actuator/health`. Override defaults with `SERVER_PORT`,
+`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`.
+To run a built JAR in Docker on the default Compose network:
+
+```sh
+docker build -t library-catalog backend/catalog
+docker run --rm --network open-modular-platform_default -p 127.0.0.1:8181:8181 \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/library library-catalog
+```
+
+After importing the sample book, create a collection with a caller-supplied ID:
+
+```sh
+curl -i localhost:8182/collections -H 'Content-Type: application/json' \
+  -d '{"id":301,"name":"Moon Shelf","bookId":201}'
+```
+
+Creation returns 201, or 409 for a duplicate ID or unknown book.
+Statistics include each collection's snapshot count and latest timestamp.
+Collections without snapshots return zero and a null timestamp.

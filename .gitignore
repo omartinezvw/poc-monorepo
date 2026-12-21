@@ -9,3 +9,4 @@ dist/
 !.env.example
 __pycache__/
 contracts/database/v*/kotlin/
+.kotlin/
