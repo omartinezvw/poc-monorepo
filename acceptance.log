@@ -1,0 +1,130 @@
+2026-12-21T22:56:24.6008491Z Testing 6cfee3994b2d41a75c22acdf9f9f34c2c96be936 in library-test-1797893784582784877
+2026-12-21T22:56:52.9559599Z > nx run db-catalog:migrate
+2026-12-21T22:56:52.9610125Z Successfully applied 1 migration to schema "catalog", now at version v1 (execution time 00:00.017s)
+2026-12-21T22:56:55.1390789Z > nx run db-collections:migrate
+2026-12-21T22:56:55.1397567Z Successfully applied 1 migration to schema "collections", now at version v1 (execution time 00:00.010s)
+2026-12-21T22:56:57.3728991Z > nx run db-insights:migrate
+2026-12-21T22:56:57.3735323Z Successfully applied 1 migration to schema "insights", now at version v1 (execution time 00:00.021s)
+2026-12-21T22:56:59.6560631Z > nx run db-book-finder:migrate
+2026-12-21T22:56:59.6567677Z Successfully applied 1 migration to schema "book_finder", now at version v1 (execution time 00:00.006s)
+2026-12-21T22:57:01.6978754Z > nx run db-reviews:migrate
+2026-12-21T22:57:01.6986561Z Successfully applied 1 migration to schema "reviews", now at version v1 (execution time 00:00.023s)
+2026-12-21T22:57:01.6995705Z  NX   Successfully ran target migrate for 5 projects
+2026-12-21T22:57:04.7825951Z > nx run db-catalog:validate
+2026-12-21T22:57:06.8256998Z > nx run db-book-finder:validate
+2026-12-21T22:57:08.8805735Z > nx run db-collections:validate
+2026-12-21T22:57:10.6551410Z > nx run db-insights:validate
+2026-12-21T22:57:12.4097198Z > nx run db-reviews:validate
+2026-12-21T22:57:12.4129526Z  NX   Successfully ran target validate for 5 projects
+2026-12-21T22:57:15.1261999Z > nx run database-contracts:test
+2026-12-21T22:57:15.1264150Z Ran 1 test in 1.857s
+2026-12-21T22:57:15.1295570Z  NX   Successfully ran target test for project database-contracts
+2026-12-21T22:57:52.7880620Z > nx run database-contracts:generate
+2026-12-21T22:57:52.7887756Z > Task :generateCatalog
+2026-12-21T22:57:52.7964179Z BUILD SUCCESSFUL in 36s
+2026-12-21T22:57:52.7965971Z  NX   Successfully ran target generate for project database-contracts
+2026-12-21T22:58:30.2511391Z > nx run catalog-pipeline:test
+2026-12-21T22:58:30.2602882Z #18 writing image sha256:dd58af481cd5c876ff127af9520078df8cb0b7618e9f11d182ef9110be7bdd0f done
+2026-12-21T22:58:30.2624466Z Ran 1 test in 11.109s
+2026-12-21T22:58:30.2625869Z Consumed {'author': 2, 'book': 2, 'book-metadata': 2}
+2026-12-21T22:58:30.2626200Z Consumed {'author': 2, 'book': 2, 'book-metadata': 2}
+2026-12-21T22:58:30.2627671Z  NX   Successfully ran target test for project catalog-pipeline
+2026-12-21T22:58:30.2917571Z PASS 01-09 11-12 ingestion, replay, SQL, privileges, migrations, generation, compatibility and drift
+2026-12-21T22:58:31.6639079Z > nx run frontend-shell:build
+2026-12-21T22:58:32.2545315Z > nx run frontend-catalog:build
+2026-12-21T22:58:32.8546896Z > nx run frontend-insights:build
+2026-12-21T22:58:33.4439029Z > nx run frontend-collections:build
+2026-12-21T22:58:34.0410504Z > nx run frontend-book-finder:build
+2026-12-21T22:59:04.0735484Z > nx run backend-catalog:test
+2026-12-21T22:59:04.0736338Z > Task :generateCatalog
+2026-12-21T22:59:04.0824881Z BUILD SUCCESSFUL in 29s
+2026-12-21T22:59:06.9445676Z > nx run backend-catalog:build
+2026-12-21T22:59:06.9452310Z > Task :generateCatalog
+2026-12-21T22:59:06.9603856Z BUILD SUCCESSFUL in 2s
+2026-12-21T22:59:16.2938026Z > nx run backend-collections:test
+2026-12-21T22:59:16.2950144Z BUILD SUCCESSFUL in 9s
+2026-12-21T22:59:17.4740402Z > nx run backend-collections:build
+2026-12-21T22:59:17.4745052Z BUILD SUCCESSFUL in 1s
+2026-12-21T22:59:23.8629027Z > nx run backend-insights:test
+2026-12-21T22:59:23.8637888Z BUILD SUCCESSFUL in 6s
+2026-12-21T22:59:25.0162664Z > nx run backend-insights:build
+2026-12-21T22:59:25.0166442Z BUILD SUCCESSFUL in 1s
+2026-12-21T22:59:31.0252268Z > nx run backend-book-finder:test
+2026-12-21T22:59:31.0263756Z BUILD SUCCESSFUL in 5s
+2026-12-21T22:59:32.0112590Z > nx run backend-book-finder:build
+2026-12-21T22:59:32.0116789Z BUILD SUCCESSFUL in 919ms
+2026-12-21T22:59:33.0024707Z > nx run frontend-shell:test
+2026-12-21T22:59:33.9656714Z > nx run frontend-catalog:test
+2026-12-21T22:59:34.9473471Z > nx run frontend-insights:test
+2026-12-21T22:59:35.9170679Z > nx run frontend-collections:test
+2026-12-21T22:59:36.9193371Z > nx run frontend-book-finder:test
+2026-12-21T22:59:36.9218783Z  NX   Successfully ran targets test, build for 9 projects
+2026-12-21T22:59:43.1059231Z #8 writing image sha256:7042b6364202e12e3f5533476aa76ce6c1dbb0cf0debafdfd2cc96361d589372 done
+2026-12-21T22:59:45.0154586Z #7 writing image sha256:f6fbea28c14005cf7a723b300dcfe27cfee849a0acf69b00d4be3abbfddc667a done
+2026-12-21T22:59:46.2381292Z #7 writing image sha256:5dae8e0f846e88fb29c9d1693d8226b3e609159b368660cda24f3193b936694b done
+2026-12-21T22:59:47.1772161Z #7 writing image sha256:8ceb08da54a826b672ccafbc134f77dc31e2e12869873aa60f548f13feaefb72 done
+2026-12-21T22:59:47.6818819Z  Network library-test-1797893784582784877_default  Removed
+2026-12-21T22:59:47.8132581Z Published database-catalog 1.0.0 865a3c6ebcf2f0c0d67cc128cd0a800ee7bf8d5b3720c3cb59ca93675914a9d4
+2026-12-21T22:59:47.8133293Z Published database-collections 1.0.0 cbe922ac5a3121b29f23e21d0927bf8b784791692f079bc66edd781ed745f255
+2026-12-21T22:59:47.8133962Z Published database-insights 1.0.0 ccd2a4f7d8d74ceefe6c3b4badf3775100ace355c0509c1f58dba424b03ad0cc
+2026-12-21T22:59:47.8134657Z Published backend-catalog 0.1797893784582784877.0 cff301074d27117e9e41f942bd82b77305f0ba591e130c8ac2c6f0e1fedd702a
+2026-12-21T22:59:47.8135362Z Published backend-collections 0.1797893784582784877.0 b0948b8892d81cf4b467a5fbf86578d241a445abf308799ff32914116442ea4d
+2026-12-21T22:59:47.8136071Z Published backend-insights 0.1797893784582784877.0 cc06e5185582d7cd39f51c4ecdb41ea94f57cb7a3a45b05d7308f96b061b2908
+2026-12-21T22:59:47.8136705Z Published frontend-shell 1.0.0 ed30538b5c37bef45ebad7610189173b5ed35ab4399dcfbeef9c56d67b2c8cf8
+2026-12-21T22:59:47.8137299Z Published frontend-catalog 1.0.1 46915c6387f592e940588ecbae531c28b84e0d2f071abd29be992f7b7a6d74cf
+2026-12-21T22:59:47.8137906Z Published frontend-collections 1.1.0 ec4f593e3d3a5bea23ed326325303e8d66a342ed1542c0bbfacf95a5a881dffc
+2026-12-21T22:59:47.8138661Z Published frontend-insights 1.0.0 b4b297b696c387f43ee256b68c04a8eb1c2056e49089aa6ac44895f8f28e899f
+2026-12-21T22:59:47.8139243Z Published database-reviews 1.0.0 bb19fb60e478d4fb0cd6e430ff73331283c4265fd4bf4a40acb57ed64128a86e
+2026-12-21T22:59:47.8139832Z Published database-book-finder 1.0.0 5b32dcbc8e4369807f9295b270a7f236f23c05ca367a2b00132692de59da3527
+2026-12-21T22:59:47.8140483Z Published backend-book-finder 0.1797893784582784877.0 90b03df1e36251841a0a33b10d200c52fa71e0a49d39693c87d4170a2b371905
+2026-12-21T22:59:47.8141119Z Published frontend-book-finder 1.0.1 6b3e8e6820951890efc98c91a9254ddcff72726b19e6024266d97c79bce48f4f
+2026-12-21T23:00:23.4429050Z /library-test-1797893784582784877-backend-book-finder-1 c3e908a4376d3d35306d88dcde546de95bddbf5267ea3f1159ba1e4b2495df31 2026-12-21T23:00:15.729919841Z backend-book-finder:0.1797893784582784877.0
+2026-12-21T23:00:23.4430868Z /library-test-1797893784582784877-backend-catalog-1 2f7e3d5f2999eed3b782c57b76dd1b84546897727eb3c135f6b62179dfa05eb1 2026-12-21T22:59:59.717235567Z backend-catalog:0.1797893784582784877.0
+2026-12-21T23:00:23.4432579Z /library-test-1797893784582784877-backend-collections-1 c4a0f0083e88ed0f791f7945a2e664db52725a3ecaf02d7a4ea1977b0cdf7dda 2026-12-21T23:00:04.596403706Z backend-collections:0.1797893784582784877.0
+2026-12-21T23:00:23.4434121Z /library-test-1797893784582784877-backend-insights-1 3bf7ee899500f433c8394dfb509ef44f4b378d1e4e6dca7e6d86fb57c81737e0 2026-12-21T23:00:10.146459654Z backend-insights:0.1797893784582784877.0
+2026-12-21T23:00:23.4435187Z /library-test-1797893784582784877-postgres-1 2f640b4cf29b0ebbbb0b3ccc7bc68889920d314ab5e2ce605e369ab296f6e03d 2026-12-21T22:59:47.992653503Z postgres:17.6-alpine
+2026-12-21T23:00:23.4436319Z /library-test-1797893784582784877-web-1 0b61d19f8d9018aeba796d4caa8c32fe5a3988969fed696dc6103914c38fb454 2026-12-21T23:00:22.2031391Z nginx:1.28.0-alpine
+2026-12-21T23:00:26.3892575Z > nx run backend-reviews:build
+2026-12-21T23:00:27.0954398Z > nx run frontend-reviews:build
+2026-12-21T23:00:27.8777870Z > nx run backend-reviews:test
+2026-12-21T23:00:28.9633256Z > nx run frontend-reviews:test
+2026-12-21T23:00:28.9661459Z  NX   Successfully ran targets build, test for 2 projects
+2026-12-21T23:00:33.0168381Z #9 writing image sha256:6da14fc728da07004f747d7e1b2d94cc351c988d7417ded3fa3cc139ed9db1d4 done
+2026-12-21T23:00:33.0816061Z Published backend-reviews 0.1797893784582784877.0 fc08246dfc03f4a7fde7b264866795e91e209e78ce311c44a2c31f54cad4f8fd
+2026-12-21T23:00:38.0277273Z Published frontend-reviews 1.1.0 0f2ef4f59290d0a1db76ebba943f12cae239f9f6b73ec74b1021dd47794edb1f
+2026-12-21T23:00:41.6404660Z PASS 18-19 Angular and Node onboarding without a shell build or Gradle wrapper
+2026-12-21T23:00:41.7324179Z /library-test-1797893784582784877-backend-reviews-1 0fece6a1fdcb23b09fc464473c3145574cdde7e169847f0dbecdd19b20ace5f7 2026-12-21T23:00:36.631590541Z backend-reviews:0.1797893784582784877.0
+2026-12-21T23:00:42.2470982Z Published database-catalog 0.1797893784582784877.0 226243d32fcdcf3f463bb7353cb0063bce55836fb2cc20494c37e766b5a1f275
+2026-12-21T23:00:43.5171139Z Successfully applied 1 migration to schema "catalog", now at version v2 (execution time 00:00.010s)
+2026-12-21T23:00:44.4264674Z PASS 10 17 nullable migration with unchanged running consumers
+2026-12-21T23:00:44.4722467Z Published database-catalog 0.1797893784582784877.1 155409181d5e2bd10c75f01634dde48b81601696b8a81190f2967fdcb374da8f
+2026-12-21T23:00:46.2348583Z Message    : ERROR: division by zero
+2026-12-21T23:00:46.2349083Z Message    : ERROR: division by zero
+2026-12-21T23:00:46.3009289Z Redeploy database-catalog after its failed migration
+2026-12-21T23:00:48.2830873Z PASS 13 failed migration blocked dependent deployment
+2026-12-21T23:00:50.4093761Z > nx run frontend-book-finder:build
+2026-12-21T23:00:51.4022601Z > nx run frontend-book-finder:test
+2026-12-21T23:00:51.4050476Z  NX   Successfully ran targets build, test for project frontend-book-finder
+2026-12-21T23:00:51.4776317Z Published frontend-book-finder 0.1797893784582784877.1 44bdb6ccb66b8905e0417c39987e8191550ff7f0c5f855db35f04d084df1cda2
+2026-12-21T23:00:59.0330829Z Collections Search by book title
+2026-12-21T23:00:59.7323824Z Reviews Search by book title
+2026-12-21T23:01:03.6301326Z Collections Find a library book
+2026-12-21T23:01:04.2622019Z Reviews Find a library book
+2026-12-21T23:01:08.6625560Z Collections Search by book title
+2026-12-21T23:01:09.2954820Z Reviews Search by book title
+2026-12-21T23:01:09.5792710Z Collections handled failed import
+2026-12-21T23:01:09.8289506Z Reviews handled failed import
+2026-12-21T23:01:10.1722324Z PASS 14-15 20-23 selective widget update, both hosts, rollback and error isolation
+2026-12-21T23:01:16.8426090Z > nx run backend-book-finder:test
+2026-12-21T23:01:16.8433958Z BUILD SUCCESSFUL in 5s
+2026-12-21T23:01:17.9312707Z > nx run backend-book-finder:build
+2026-12-21T23:01:17.9316754Z BUILD SUCCESSFUL in 1s
+2026-12-21T23:01:17.9339447Z  NX   Successfully ran targets build, test for project backend-book-finder
+2026-12-21T23:01:19.0177998Z #7 writing image sha256:23bdfa72f43ed9393f83930e44b92786352e6232fe7da15a5cc730658f9d57c1 done
+2026-12-21T23:01:19.0814913Z Published backend-book-finder 0.1797893784582784877.1 3ced1967ac6ac62d7c9cdd29ca2f0562b2f82908c04a28a0acdd49ae67b0a0d6
+2026-12-21T23:01:27.4902195Z /library-test-1797893784582784877-backend-book-finder-1 f40c5b5db3ce3eaf207d2db764bee07446a5c56475cbe99763483da4839530bf 2026-12-21T23:01:22.696159492Z backend-book-finder:0.1797893784582784877.1
+2026-12-21T23:01:36.1679769Z /library-test-1797893784582784877-backend-book-finder-1 76b1a626745c599c6035319fd916bd9f35a19b4b3dd5bfc774882d92a5ead313 2026-12-21T23:01:31.385588554Z backend-book-finder:0.1797893784582784877.0
+2026-12-21T23:01:36.2174504Z PASS 16 22 independent backend deployment and rollback
+2026-12-21T23:01:46.4177591Z  Volume library-test-1797893784582784877_broker-data  Removed
+2026-12-21T23:01:46.4649069Z  Network library-test-1797893784582784877_default  Removed
+2026-12-21T23:01:46.5703635Z  Volume library-test-1797893784582784877_library-data  Removed
