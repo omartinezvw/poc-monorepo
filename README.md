@@ -68,3 +68,30 @@ A nullable addition passes compatibility but triggers drift until regenerated.
 Generation refuses to overwrite v1 for removals, type changes, tightened nullability
 or new required columns without a default or identity on existing relations.
 Preserve v1 and introduce a new version for breaking changes.
+
+## Daily Catalog import
+
+After `make install` and `make migrate`, run:
+
+```sh
+make produce        # Create missing topics and publish the fictional dataset
+make ingest         # Read all available events and upsert in one transaction
+make pipeline-test  # Publish duplicates and import the same data twice
+```
+
+These run the uncached Nx targets `catalog-pipeline:produce`, `catalog-pipeline:ingest`
+and `catalog-pipeline:test`. Compose starts a local KRaft broker and a disposable
+PySpark job. For one topic, run
+`docker compose run --rm --build pyspark /pipeline/ingest.py --topic book`
+after loading its authors.
+
+The upstream publisher clears and republishes each complete daily dataset.
+Start ingestion after publication finishes. The demo producer appends samples
+to allow replay testing. It leaves existing messages in place.
+
+Spark reads each topic in batch from the beginning of retained data. It casts
+JSON fields using the generated v1 StructTypes and checks required fields.
+There are no stored consumer positions or checkpoints. The job processes
+`author`, `book` and `book-metadata` separately in foreign-key order, writing
+to `ingestion.author`, `ingestion.book` and `ingestion.book_metadata`.
+Missing keys remain in PostgreSQL. Each topic must fit in driver memory.

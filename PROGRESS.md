@@ -112,3 +112,30 @@ Drift covers column metadata and Spark definitions. It does not check constraint
 indexes, grants, view bodies or Kotlin files. View nullability follows PostgreSQL
 metadata. Unsupported Spark types stop generation. Run checks before refreshing
 artifacts and use a database containing only reviewed Flyway changes.
+
+## Phase 4 — Daily Catalog ingestion
+
+### Architectural decisions
+
+- Use Kafka Native 4.0.1 in single-node KRaft mode and PySpark 4.0.1 batch reads.
+  Treat each topic as a complete daily publication. Keep no consumption state.
+- Cast and validate against the generated v1 schemas. Process independent topics
+  in foreign-key order and upsert through catalog_runtime in one transaction.
+- Assume the upstream publisher handles daily clearing. The demo appends samples.
+  Upserts preserve rows absent from the latest publication.
+
+### Executed tests
+
+- Started Kafka and PostgreSQL in Compose. Published synthetic JSON and verified
+  converted values in all three tables and the Catalog view.
+- Passed test_ingest.py with duplicate publications and two full reads of the
+  same topics. Each table retained one row. Rejected a missing author name.
+- Ran ingest.py --topic book and read five messages. Validated Compose configuration,
+  inspected Nx targets and dry-ran the three Make commands.
+
+### Known limitations
+
+The Spark image exceeded available disk space. Tests ran PySpark on the host
+with the same connector jars. The Docker build and containerized Spark commands
+remain unverified. PySpark emitted socket ResourceWarnings during collection.
+Each topic must fit in driver memory and remain stable during the import.

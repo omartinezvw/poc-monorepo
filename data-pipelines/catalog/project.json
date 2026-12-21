@@ -1,0 +1,8 @@
+{
+  "name": "catalog-pipeline",
+  "targets": {
+    "produce": { "command": "docker compose run --rm --build pyspark /pipeline/producer.py", "cache": false },
+    "ingest": { "command": "docker compose run --rm --build pyspark /pipeline/ingest.py", "cache": false },
+    "test": { "command": "docker compose run --rm --build pyspark /pipeline/test_ingest.py", "cache": false }
+  }
+}

@@ -21,3 +21,11 @@ db-test: migrate
 
 contracts-generate contracts-validate contracts-compatibility contracts-test: db-up
 	pnpm exec nx run database-contracts:$(@:contracts-%=%) --output-style=static
+
+.PHONY: produce ingest pipeline-test
+
+produce ingest:
+	pnpm exec nx run catalog-pipeline:$@ --output-style=static
+
+pipeline-test:
+	pnpm exec nx run catalog-pipeline:test --output-style=static
