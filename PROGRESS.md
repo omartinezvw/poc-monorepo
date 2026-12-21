@@ -260,13 +260,17 @@ The three screens list data. Collection creation remains an API operation.
   e3441ffc00ee, Catalog af4bfbbef863, Collections a767bc01a1df and Insights
   830cbac084d6. Parsed both workflows and checked runner and trigger settings.
 
+- [GitHub Actions CI run 1](https://github.com/omartinezvw/poc-monorepo/actions/runs/50910849029)
+  passed on push bb8a5a5. Hosted Ubuntu installed the toolchain and Nx
+  successfully ran applicable tests and builds for all three backends and
+  catalog-pipeline, including the Spark image build and ingestion test.
+
 ### Known limitations
 
 - The combined Spark and backend run exhausted local Docker VFS disk space.
-  After moving Gradle caches, the targeted runs above passed. The full Spark
-  image build, all-project run and automated backend image publication remain
-  unverified in this phase.
-- GitHub event delivery, hosted tool installation, group restrictions,
+  After moving Gradle caches, the targeted runs above passed. Automated backend
+  image publication remains unverified in this phase.
+- Public PR event handling, runner group restrictions,
   environment approvals and persistent runner execution require GitHub-side
   verification. No deployment runner was provisioned. Releases are local
   and serialized. A later component failure preserves earlier successful
